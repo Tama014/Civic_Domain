@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Control | Civic Domain</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        if(localStorage.getItem('civic_guru_theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+
+    <style>
+        
+        :root {
+            --primary: #ff4d00; --primary-hover: #ff6a2a; --primary-bg: #ffe2d4;
+            --danger: #e11d48; --danger-bg: #ffe0e8;
+            --success: #15803d; --success-bg: #dcfce7;
+            --warning: #ca8a04; --warning-bg: #fef9c3;
+            --bg-body: #f6f4ee; --bg-surface: #fffdf8;
+            --text-main: #111111; --text-muted: #4b5563; --border-color: #111111;
+            --sidebar-width: 268px; --radius-md: 4px; --radius-lg: 6px;
+            --transition: all 0.15s ease;
+            --shadow-hard: 6px 6px 0 #111111;
+            --shadow-hard-sm: 4px 4px 0 #111111;
+        }
+
+        /* --- DARK MODE VARIABLES --- */
+        html.dark-mode {
+            --bg-body: #161616; --bg-surface: #242424;
+            --text-main: #f8f8f8; --text-muted: #cbd5e1; --border-color: #f8f8f8;
+            --primary-bg: #4a2212; --danger-bg: #4b1224;
+            --success-bg: #0b3a20; --warning-bg: #4a3a12;
+            --shadow-hard: 6px 6px 0 #f8f8f8;
+            --shadow-hard-sm: 4px 4px 0 #f8f8f8;
+        }
+
+        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; display: flex; transition: background-color 0.3s, color 0.3s; background-image: linear-gradient(45deg, rgba(0,0,0,0.03) 25%, transparent 25%), linear-gradient(-45deg, rgba(0,0,0,0.03) 25%, transparent 25%); background-size: 28px 28px; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: var(--sidebar-width); background: var(--bg-surface); border-right: 3px solid var(--border-color); height: 100vh; position: fixed; left: 0; top: 0; display: flex; flex-direction: column; z-index: 1000; transition: var(--transition); }
+        .sidebar-brand { padding: 1.5rem; font-size: 1.4rem; font-weight: 800; color: var(--text-main); border-bottom: 3px solid var(--border-color); display: flex; align-items: center; letter-spacing: -0.5px; text-transform: uppercase;}
+        .sidebar-brand span { color: var(--primary); }
+        .sidebar-menu { padding: 1.5rem 1rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; }
+        .menu-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin: 1.5rem 0 0.5rem 0.75rem; }
+        .menu-item { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1rem; color: var(--text-muted); border-radius: var(--radius-md); font-weight: 700; font-size: 0.95rem; transition: var(--transition); cursor: pointer; border: 2px solid transparent;}
+        .menu-item i { font-size: 1.1rem; width: 20px; text-align: center; }
+        .menu-item:hover { background: var(--bg-body); color: var(--text-main); border-color: var(--border-color); }
+        .menu-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 800; border-color: var(--border-color); box-shadow: var(--shadow-hard-sm); transform: translate(-2px, -2px); }
+        .menu-item.text-danger:hover { background: var(--danger-bg); color: var(--danger) !important; }
+
+        /* --- MAIN CONTENT & TOPBAR --- */
+        .main-content { flex: 1; margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; transition: 0.3s; max-width: 100%;}
+        .topbar { background: var(--bg-surface); min-height: 70px; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--border-color); position: sticky; top: 0; z-index: 999; transition: var(--transition);}
+        
+        .filter-group { display: flex; gap: 1rem; align-items: center; }
+        .select-modern { background: var(--bg-body); border: 2px solid var(--border-color); color: var(--text-main); padding: 0.5rem 1rem; border-radius: var(--radius-md); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem; outline: none; cursor: pointer; transition: var(--transition); appearance: none; padding-right: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1rem; box-shadow: var(--shadow-hard-sm);}
+        .select-modern:hover { border-color: var(--primary); }
+        html.dark-mode .select-modern { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); }
+
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .user-info { text-align: right; }
+        .user-name { font-weight: 600; color: var(--text-main); font-size: 0.9rem; display: block; line-height: 1.2;}
+        .user-role { font-size: 0.75rem; color: var(--text-muted); }
+        .user-avatar { width: 38px; height: 38px; background: var(--primary-bg); color: var(--primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; border: 1px solid rgba(37, 99, 235, 0.2);}
+
+        .dashboard-container { padding: 2rem; max-width: 1400px; margin: 0 auto; width: 100%;}
+        
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+        .page-title { font-size: 1.8rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0; letter-spacing: -0.5px;}
+        .page-subtitle { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+        
+        .btn-primary-custom { background: var(--primary); color: white; border: 2px solid var(--border-color); padding: 0.6rem 1.25rem; border-radius: var(--radius-md); font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: var(--transition); box-shadow: var(--shadow-hard-sm); }
+        .btn-primary-custom:hover { background: var(--primary-hover); color: white; transform: translate(-2px, -2px); }
+
+        /* --- STAT CARDS --- */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--bg-surface); padding: 1.5rem; border-radius: var(--radius-lg); border: 3px solid var(--border-color); display: flex; align-items: center; gap: 1rem; transition: var(--transition); box-shadow: var(--shadow-hard); }
+        .icon-wrap { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+        .icon-blue { background: var(--primary-bg); color: var(--primary); }
+        .icon-green { background: var(--success-bg); color: var(--success); }
+        .icon-orange { background: var(--warning-bg); color: var(--warning); }
+        .icon-red { background: var(--danger-bg); color: var(--danger); }
+        .stat-info h4 { margin: 0 0 0.25rem 0; font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+        .stat-info p { margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        /* --- QUICK ACTIONS --- */
+        .action-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .action-item { background: var(--bg-surface); border: 3px solid var(--border-color); padding: 1.25rem; border-radius: var(--radius-lg); transition: var(--transition); display: flex; align-items: flex-start; gap: 1rem; cursor: pointer; text-decoration: none; box-shadow: var(--shadow-hard); }
+        .action-item:hover { border-color: var(--primary); transform: translate(-3px, -3px); }
+        .action-item .icon-wrap { width: 40px; height: 40px; font-size: 1.1rem; }
+        .action-item h5 { margin: 0 0 0.25rem 0; font-size: 1rem; font-weight: 600; color: var(--text-main); }
+        .action-item p { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* --- CONTENT CARDS & TABLES --- */
+        .content-card { background: var(--bg-surface); border-radius: var(--radius-lg); border: 3px solid var(--border-color); margin-bottom: 2rem; overflow: hidden; box-shadow: var(--shadow-hard); }
+        .card-header-custom { padding: 1.25rem 1.5rem; border-bottom: 3px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .card-title-custom { font-size: 1.1rem; font-weight: 600; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+        
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .table-custom { width: 100%; border-collapse: collapse; margin: 0; }
+        .table-custom th { padding: 1rem 1.5rem; text-align: left; font-size: 0.8rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border-color); white-space: nowrap; }
+        .table-custom td { padding: 1rem 1.5rem; font-size: 0.9rem; color: var(--text-main); border-bottom: 2px solid var(--border-color); vertical-align: middle; }
+        .table-custom tr:last-child td { border-bottom: none; }
+        .table-custom tbody tr:hover { background: var(--bg-body); }
+        
+        .btn-action { width: 32px; height: 32px; border-radius: 6px; border: 2px solid var(--border-color); background: var(--bg-surface); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; transition: var(--transition); cursor: pointer; margin-right: 0.25rem; outline:none; box-shadow: 2px 2px 0 var(--border-color);}
+        .btn-action:hover { background: var(--bg-body); color: var(--text-main); border-color: var(--text-muted); transform: translate(-1px, -1px); }
+        .btn-action.edit:hover { color: var(--warning); border-color: var(--warning); background: var(--warning-bg); }
+        .btn-action.delete:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+        
+        .badge-soft { padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.35rem; border: 2px solid var(--border-color); }
+        .badge-gray { background: var(--bg-body); color: var(--text-muted); border-color: var(--border-color); }
+        .badge-blue { background: var(--primary-bg); color: var(--primary); border-color: rgba(37,99,235,0.2); }
+        .badge-green { background: var(--success-bg); color: var(--success); border-color: rgba(22,163,74,0.2); }
+        .badge-orange { background: var(--warning-bg); color: var(--warning); border-color: rgba(217,119,6,0.2); }
+
+        /* Bootstrap */
+        .modal-content { border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-surface); color: var(--text-main); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .modal-header { border-bottom: 1px solid var(--border-color); padding: 1.25rem 1.5rem; }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer { border-top: 1px solid var(--border-color); padding: 1.25rem 1.5rem; }
+        .form-floating > label { color: var(--text-muted); }
+        .form-control, .form-select { border-color: var(--border-color); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main); }
+        .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 0.25rem var(--primary-bg); }
+
+       
+        .question-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.25rem; position: relative; transition: 0.3s;}
+        .question-card:hover { border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .question-card .btn-remove { position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-muted); background: none; border: none; font-size: 1.2rem; cursor: pointer; transition: 0.2s;}
+        .question-card .btn-remove:hover { color: var(--danger); transform: scale(1.1);}
+        
+        html.dark-mode .question-card { background: #0F172A; border-color: #334155; }
+        html.dark-mode .question-card input, 
+        html.dark-mode .question-card select, 
+        html.dark-mode .question-card textarea { background: #1E293B !important; color: #F8FAFC !important; border-color: #475569 !important; }
+        html.dark-mode .input-group-text { background: #1E293B; color: #94A3B8; border-color: #475569; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mobile Adjustments */
+        .mobile-bottom-nav { display: none; }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding-bottom: 80px; }
+            .topbar { padding: 1rem; flex-direction: column; align-items: flex-start; }
+            .dashboard-container { padding: 1rem; }
+            .action-list { grid-template-columns: 1fr; }
+            .mobile-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-surface); border-top: 1px solid var(--border-color); z-index: 1050; justify-content: space-around; padding: 0.75rem 0.5rem; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));}
+            .mobile-nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; color: var(--text-muted); font-weight: 500; gap: 4px; text-decoration: none;}
+            .mobile-nav-item i { font-size: 1.2rem; padding: 0.5rem 1rem; border-radius: 50px; }
+            .mobile-nav-item.active { color: var(--primary); }
+            .mobile-nav-item.active i { background: var(--primary-bg); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar d-none d-lg-flex">
+        <a href="#" class="sidebar-brand"><i class="fa-solid fa-cube me-2" style="color: var(--primary)"></i>Civic<span>Domain</span></a>
+        <div class="sidebar-menu">
+            <div class="menu-label">Menu Utama</div>
+            <a id="nav-main" class="menu-item active" onclick="window.switchView('main')"><i class="fa-solid fa-chart-pie"></i> <span>Master Control</span></a>
+            <a id="nav-arsip" class="menu-item" onclick="window.switchView('arsip')"><i class="fa-solid fa-box-archive"></i> <span>Arsip Siklus</span></a>
+            
+            <div class="menu-label mt-4">Pantau Ruang Siswa</div>
+            <a href="#" onclick="window.navigateTo('materi.html')" class="menu-item"><i class="fa-solid fa-book-open"></i> <span>Materi</span></a>
+            <a href="#" onclick="window.navigateTo('tugas.html')" class="menu-item"><i class="fa-solid fa-file-pen"></i> <span>Tugas</span></a>
+            <a href="#" onclick="window.navigateTo('evaluasi.html')" class="menu-item"><i class="fa-solid fa-stopwatch"></i> <span>Kuis Evaluasi</span></a>
+            
+            <div class="menu-label mt-auto">Sistem</div>
+            <a href="#" class="menu-item" id="btn-theme-toggle" onclick="window.toggleTheme()">
+                <i class="fa-solid fa-moon"></i> <span id="theme-text">Mode Gelap</span>
+            </a>
+            <a href="#" class="menu-item text-danger" onclick="window.keluarSistem()"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Keluar</span></a>
+        </div>
+    </nav>
+
+    <div class="mobile-bottom-nav d-lg-none">
+        <a class="mobile-nav-item active" id="mob-nav-main" onclick="window.switchView('main')"><i class="fa-solid fa-chart-pie"></i><span>Master</span></a>
+        <a class="mobile-nav-item" id="mob-nav-arsip" onclick="window.switchView('arsip')"><i class="fa-solid fa-box-archive"></i><span>Arsip</span></a>
+        <a href="#" onclick="window.navigateTo('evaluasi.html')" class="mobile-nav-item"><i class="fa-solid fa-stopwatch"></i><span>Kuis</span></a>
+        <a class="mobile-nav-item" id="mob-btn-theme" onclick="window.toggleTheme()"><i class="fa-solid fa-moon"></i><span>Tema</span></a>
+        <a class="mobile-nav-item text-danger" onclick="window.keluarSistem()"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Keluar</span></a>
+    </div>
+
+    <main class="main-content">
+        <div id="view-main" class="view-section active">
+            <header class="topbar">
+                <div class="filter-group">
+                    <select class="select-modern" id="pilih-kelas" onchange="window.gantiKelasAktif(this.value)">
+                        <option value="">Memuat Kelas...</option>
+                    </select>
+                    <select class="select-modern" id="pilih-semester" onchange="window.gantiSemester(this.value)">
+                        <option value="1">Semester Ganjil</option>
+                        <option value="2">Semester Genap</option>
+                    </select>
+                </div>
+                <div class="user-profile d-none d-md-flex">
+                    <div class="user-info">
+                        <span class="user-name" id="display-name">Memuat...</span>
+                        <span class="user-role">Pendidik</span>
+                    </div>
+                    <div class="user-avatar" id="display-initial"><i class="fa-solid fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="dashboard-container">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Master Control</h1>
+                        <p class="page-subtitle">Pantau dan kelola gamifikasi kelas secara profesional.</p>
+                        <div class="mt-2 text-primary" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; display: none;" id="display-kode-kelas" onclick="window.copyKodeKelas()">
+                            <i class="fa-solid fa-copy me-1"></i> Salin Kode Kelas: <span id="text-kode-kelas">---</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary-custom d-none d-md-flex" data-bs-toggle="modal" data-bs-target="#buatKelasModal">
+                        <i class="fa-solid fa-plus"></i> Buat Kelas Baru
+                    </button>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="icon-wrap icon-blue"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info"><h4 id="stat-total-siswa">0</h4><p>Siswa</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-wrap icon-orange"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="stat-info"><h4 id="stat-total-pertemuan">0</h4><p>Tugas</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-wrap icon-red"><i class="fa-solid fa-inbox"></i></div>
+                        <div class="stat-info"><h4 id="stat-tugas-menunggu">0</h4><p>Perlu Dinilai</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon-wrap icon-green"><i class="fa-solid fa-stopwatch"></i></div>
+                        <div class="stat-info"><h4 id="stat-total-evaluasi">0</h4><p>Kuis</p></div>
+                    </div>
+                </div>
+
+                <div class="action-list">
+                    <div class="action-item" onclick="window.bukaModalBuatMateri()">
+                        <div class="icon-wrap icon-blue"><i class="fa-solid fa-book-open"></i></div>
+                        <div><h5>Rilis Materi</h5><p>Video, PDF, Artikel.</p></div>
+                    </div>
+                    <div class="action-item" onclick="new bootstrap.Modal(document.getElementById('buatPertemuanModal')).show()">
+                        <div class="icon-wrap icon-orange"><i class="fa-solid fa-folder-plus"></i></div>
+                        <div><h5>Rilis Tugas</h5><p>Sebarkan penugasan & deadline.</p></div>
+                    </div>
+                    <div class="action-item" onclick="window.bukaModalBuatEvaluasi()">
+                        <div class="icon-wrap icon-green"><i class="fa-solid fa-stopwatch"></i></div>
+                        <div><h5>Rilis Kuis</h5><p>Beragam tipe soal interaktif.</p></div>
+                    </div>
+                    <div class="action-item" onclick="window.exportRekapCSV('main')">
+                        <div class="icon-wrap icon-red"><i class="fa-solid fa-download"></i></div>
+                        <div><h5>Unduh Rekap</h5><p>Export data nilai ke CSV.</p></div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header-custom"><h3 class="card-title-custom"><i class="fa-solid fa-chart-line text-primary"></i> Radar XP & Pangkat Siswa</h3></div>
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead><tr><th>Nama Siswa</th><th>Penyelesaian</th><th>Total XP</th><th>Pangkat Saat Ini</th></tr></thead>
+                            <tbody id="tabel-level-siswa"><tr><td colspan="4" class="text-center py-4 text-muted">Memuat data...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header-custom"><h3 class="card-title-custom"><i class="fa-solid fa-book-open text-primary"></i> Manajemen Materi (<span id="label-smt-materi">1</span>)</h3></div>
+                    <div class="table-responsive"><table class="table-custom"><thead><tr><th style="min-width: 250px;">Judul Materi</th><th>Tipe</th><th>Tautan</th><th>Aksi</th></tr></thead><tbody id="tabel-materi"><tr><td colspan="4" class="text-center py-4 text-muted">Belum ada materi.</td></tr></tbody></table></div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header-custom"><h3 class="card-title-custom"><i class="fa-solid fa-file-pen text-primary"></i> Manajemen Penugasan (<span id="label-smt-pertemuan">1</span>)</h3></div>
+                    <div class="table-responsive"><table class="table-custom"><thead><tr><th style="min-width: 250px;">Judul Penugasan</th><th>Batas Waktu</th><th>Forum</th><th>Aksi</th></tr></thead><tbody id="tabel-pertemuan"><tr><td colspan="4" class="text-center py-4 text-muted">Belum ada tugas.</td></tr></tbody></table></div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header-custom"><h3 class="card-title-custom"><i class="fa-solid fa-stopwatch text-primary"></i> Manajemen Kuis Evaluasi (<span id="label-smt-evaluasi">1</span>)</h3></div>
+                    <div class="table-responsive"><table class="table-custom"><thead><tr><th style="min-width: 250px;">Judul Kuis</th><th>Info Soal</th><th>Batas Waktu</th><th>Aksi</th></tr></thead><tbody id="tabel-evaluasi"><tr><td colspan="4" class="text-center py-4 text-muted">Belum ada kuis.</td></tr></tbody></table></div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header-custom"><h3 class="card-title-custom"><i class="fa-solid fa-inbox text-primary"></i> Laci Tugas Masuk (<span id="label-smt-tugas">1</span>)</h3></div>
+                    <div class="table-responsive"><table class="table-custom"><thead><tr><th>Nama Siswa</th><th>Disetor</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tabel-tugas"><tr><td colspan="4" class="text-center py-4 text-muted">Belum ada berkas masuk.</td></tr></tbody></table></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-arsip" class="view-section">
+            <header class="topbar">
+                <div class="filter-group">
+                    <select class="select-modern" id="pilih-kelas-arsip" onchange="window.gantiKelasArsip(this.value)"><option value="">Memuat Arsip...</option></select>
+                    <select class="select-modern" id="pilih-semester-arsip" onchange="window.gantiSemesterArsip(this.value)"><option value="1">Semester Ganjil</option><option value="2">Semester Genap</option></select>
+                </div>
+            </header>
+            <div class="dashboard-container">
+                <div class="page-header"><div><h1 class="page-title">Arsip Siklus</h1><p class="page-subtitle">Data *Read-Only* dari kelas yang telah diakhiri.</p></div><button class="btn btn-outline-danger" onclick="window.hapusArsipSiklus()"><i class="fa-solid fa-trash me-2"></i> Hapus Permanen</button></div>
+                <div class="content-card"><div class="card-header-custom"><h3 class="card-title-custom">Rekap Akhir XP Siswa</h3></div><div class="table-responsive"><table class="table-custom"><thead><tr><th>Nama Siswa</th><th>Tugas Selesai</th><th>Final XP</th><th>Pangkat Akhir</th></tr></thead><tbody id="tabel-level-siswa-arsip"><tr><td colspan="4" class="text-center py-4 text-muted">Pilih kelas arsip.</td></tr></tbody></table></div></div>
+                <div class="content-card"><div class="card-header-custom"><h3 class="card-title-custom">Arsip Laci Tugas</h3></div><div class="table-responsive"><table class="table-custom"><thead><tr><th>Nama Siswa</th><th>Total Disetor</th><th>Status Akhir</th><th>Map</th></tr></thead><tbody id="tabel-tugas-arsip"><tr><td colspan="4" class="text-center py-4 text-muted">Belum ada data.</td></tr></tbody></table></div></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="buatEvaluasiModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="titleEvaluasiModal"><i class="fa-solid fa-stopwatch me-2 text-primary"></i> Rilis Kuis Evaluasi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="background: var(--bg-body);">
+                    <form id="formBuatEvaluasi">
+                        <input type="hidden" id="editEvaluasiId">
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-5"><label class="form-label small fw-bold">Judul Kuis</label><input type="text" class="form-control" id="inputJudulEvaluasi" required></div>
+                            <div class="col-md-3"><label class="form-label small fw-bold">Semester</label><select class="form-select" id="inputSemesterEvaluasi" required><option value="1">Ganjil</option><option value="2">Genap</option></select></div>
+                            <div class="col-md-4"><label class="form-label small fw-bold">Batas Waktu (Opsional)</label><input type="datetime-local" class="form-control" id="inputDeadlineEvaluasi"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold m-0"><i class="fa-solid fa-list-check text-primary me-2"></i>Daftar Pertanyaan</h6>
+                            <button type="button" class="btn-primary-custom" style="padding: 0.4rem 1rem;" onclick="window.tambahKartuSoal()"><i class="fa-solid fa-plus"></i> Tambah Soal</button>
+                        </div>
+                        
+                        <div id="questions-container"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary px-4 rounded-pill" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" form="formBuatEvaluasi" class="btn btn-primary px-5 rounded-pill fw-bold" id="btn-submit-evaluasi">Simpan & Rilis</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="buatMateriModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold" id="titleMateriModal"><i class="fa-solid fa-book-open me-2 text-primary"></i> Rilis Materi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formBuatMateri"><input type="hidden" id="editMateriId"> <div class="mb-3"><label class="form-label small fw-bold">Judul Materi</label><input type="text" class="form-control" id="inputJudulMateri" required></div><div class="row mb-3"><div class="col-md-6"><label class="form-label small fw-bold">Tipe Konten</label><select class="form-select" id="inputTipeMateri" onchange="window.toggleMateriInput()" required><option value="youtube">Video YouTube</option><option value="pdf">Dokumen PDF (Lokal &le; 1MB)</option><option value="gambar">Gambar/Poster (Lokal &le; 1MB)</option><option value="dokumen_lain">Dokumen Lain (Lokal &le; 1MB)</option><option value="link_drive">Link Eksternal (&gt; 1MB)</option><option value="artikel">Artikel Web</option></select></div><div class="col-md-6"><label class="form-label small fw-bold">Semester</label><select class="form-select" id="inputSemesterMateri" required><option value="1">Ganjil</option><option value="2">Genap</option></select></div></div><div id="materi-input-link" class="mb-3"><label class="form-label small fw-bold">Tautan (URL)</label><input type="url" class="form-control" id="inputUrlMateri" placeholder="https://..." required></div><div id="materi-input-file" class="mb-3 d-none p-3 border rounded bg-light"><label class="form-label small fw-bold">Unggah File (Max 1MB)</label><input type="file" class="form-control" id="inputFileMateriLocal"><small class="text-danger d-none mt-1 d-block" id="file-size-warning">Melebihi batas 1MB!</small><small class="text-primary d-none mt-1 d-block" id="materi-file-info"></small></div><div class="mb-4"><label class="form-label small fw-bold">Deskripsi</label><textarea class="form-control" id="inputDeskripsiMateri" rows="4" required></textarea></div><button type="submit" id="btn-submit-materi" class="btn btn-primary-custom w-100 justify-content-center">Simpan Materi</button></form></div></div></div></div>
+    <div class="modal fade" id="buatPertemuanModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold"><i class="fa-solid fa-file-pen me-2 text-primary"></i> Rilis Tugas</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formBuatPertemuan"><div class="mb-3"><label class="form-label small fw-bold">Judul Penugasan</label><input type="text" class="form-control" id="inputJudulPertemuan" required></div><div class="mb-3"><label class="form-label small fw-bold">Deskripsi & Instruksi</label><textarea class="form-control" id="inputDeskripsiPertemuan" rows="4" required></textarea></div><div class="mb-3 p-3 bg-light border rounded"><label class="form-label small fw-bold">Lampiran Pendukung (Max 1MB)</label><input type="file" class="form-control" id="inputFileModul"></div><div class="mb-4"><label class="form-label small fw-bold">Batas Waktu</label><input type="datetime-local" class="form-control" id="inputDeadline"></div><div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" id="inputIzinkanLink" checked><label class="form-check-label small fw-bold">Izinkan Siswa Kumpul via Link</label></div><button type="submit" id="btn-submit-pertemuan" class="btn btn-primary-custom w-100 justify-content-center">Rilis Tugas</button></form></div></div></div></div>
+    <div class="modal fade" id="editPertemuanModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold">Edit Tugas</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formEditPertemuan"><input type="hidden" id="editPertemuanId"><div class="mb-3"><label class="form-label small fw-bold">Judul</label><input type="text" class="form-control" id="editJudulPertemuan" required></div><div class="mb-3"><label class="form-label small fw-bold">Deskripsi</label><textarea class="form-control" id="editDeskripsiPertemuan" rows="4" required></textarea></div><div class="mb-3"><label class="form-label small fw-bold">Batas Waktu</label><input type="datetime-local" class="form-control" id="editDeadline"></div><div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" id="editIzinkanLink"><label class="form-check-label small fw-bold">Izinkan Kumpul via Link</label></div><button type="submit" class="btn btn-primary-custom w-100 justify-content-center" id="btn-update-pertemuan">Simpan Perubahan</button></form></div></div></div></div>
+    <div class="modal fade" id="modalEditXP" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold">Kelola Akses Siswa</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body text-center"><h5 id="edit-xp-nama-siswa" class="fw-bold mb-4">Nama Siswa</h5><form id="formEditXP" class="text-start"><input type="hidden" id="edit-xp-uid"><div class="mb-3"><label class="form-label small fw-bold">Koreksi XP (Gunakan minus untuk mengurangi)</label><input type="number" class="form-control" id="input-xp-manual" required></div><div class="mb-4"><label class="form-label small fw-bold">Timpa Pangkat Secara Paksa</label><select class="form-select" id="input-pangkat-manual"><option value="">Ikuti Sistem Otomatis</option><option value="Kadet Sipil">Kadet Sipil</option><option value="Patriot Aktif">Patriot Aktif</option><option value="Tokoh Bangsa">Tokoh Bangsa</option></select></div><button type="submit" class="btn btn-primary-custom w-100 justify-content-center" id="btn-simpan-xp">Terapkan Perubahan</button></form></div></div></div></div>
+    <div class="modal fade" id="detailTugasSiswaModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-xl"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold"><i class="fa-solid fa-folder-open me-2 text-primary"></i> Berkas: <span id="detail-nama-siswa"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" onclick="window.tutupDetailTugas()"></button></div><div class="modal-body"><div class="table-responsive"><table class="table-custom"><thead><tr><th class="fixed-title-col">Penugasan</th><th>Terkumpul</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tabel-detail-tugas-siswa"></tbody></table></div></div></div></div></div>
+    <div class="modal fade" id="buatKelasModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold">Buat Kelas Baru</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="formBuatKelas"><div class="mb-4"><label class="form-label small fw-bold">Nama Kelas</label><input type="text" class="form-control" id="inputNamaKelas" required></div><button type="submit" id="btn-submit-kelas" class="btn btn-primary-custom w-100 justify-content-center">Generate Kode</button></form></div></div></div></div>
+    <div class="modal fade" id="nilaiModal" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold">Beri Nilai Siswa</h5><button type="button" class="btn-close" onclick="window.tutupModalNilai()"></button></div><div class="modal-body"><form id="formPenilaian"><input type="hidden" id="nilaiDocId"><div class="mb-3"><label class="form-label small fw-bold">Nilai Akhir (0-100)</label><input type="number" class="form-control" id="inputNilai" min="0" max="100" required></div><div class="mb-4"><label class="form-label small fw-bold">Umpan Balik</label><textarea class="form-control" id="inputFeedback" rows="4" required></textarea></div><button type="submit" class="btn btn-primary-custom w-100 justify-content-center">Simpan Nilai</button></form></div></div></div></div>
+    <div class="modal fade" id="pantauDiskusiModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title fw-bold">Pantau Diskusi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="chat-box-preview" id="live-chat-preview"></div><div class="reply-preview-bar mt-2" id="reply-preview-guru"><div><span class="text-primary fw-bold small">Membalas:</span> <span class="fw-bold" id="reply-target-name-guru">Nama</span><br><span class="text-muted" id="reply-target-text-guru">Pesan...</span></div><button class="btn-close btn-sm" onclick="window.batalReplyGuru()"></button></div><div class="d-flex gap-2 mt-3 pt-3 border-top"><input type="text" id="chat-msg-guru" class="form-control" placeholder="Ketik pesan..."><button class="btn btn-primary-custom" style="width: auto;" onclick="window.kirimPesanGuru()"><i class="fa-solid fa-paper-plane"></i></button></div></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, query, where, getDocs, onSnapshot, doc, updateDoc, setDoc, addDoc, deleteDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCc0dAqtgXHZeOTN0hchSR60jihBvG4dmc",
+            authDomain: "civicdomain-3ee32.firebaseapp.com",
+            projectId: "civicdomain-3ee32",
+            storageBucket: "civicdomain-3ee32.firebasestorage.app",
+            messagingSenderId: "5287045313",
+            appId: "1:5287045313:web:db62cd97aaa8e86b68cc40"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        window.navigateTo = function(url) { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); document.body.removeChild(a); };
+
+        const buatKelasModal = new bootstrap.Modal(document.getElementById('buatKelasModal'));
+        const buatPertemuanModal = new bootstrap.Modal(document.getElementById('buatPertemuanModal'));
+        const editPertemuanModal = new bootstrap.Modal(document.getElementById('editPertemuanModal'));
+        const detailTugasSiswaModal = new bootstrap.Modal(document.getElementById('detailTugasSiswaModal'));
+        const nilaiModal = new bootstrap.Modal(document.getElementById('nilaiModal'));
+        const modalEditXP = new bootstrap.Modal(document.getElementById('modalEditXP'));
+        const buatMateriModalInstance = new bootstrap.Modal(document.getElementById('buatMateriModal'));
+        const buatEvaluasiModalInstance = new bootstrap.Modal(document.getElementById('buatEvaluasiModal'));
+        
+        window.globalSiswa = []; window.globalPertemuan = []; window.globalTugas = []; window.globalForum = []; window.globalMateri = []; window.globalEvaluasi = [];
+        window.activeKodeKelas = null; window.activeSemester = "1";
+        window.dataTugasArsip = []; window.activeKodeKelasArsip = null; window.activeSemesterArsip = "1";
+        window.activeDetailUid = null; window.isActiveDetailArsip = false;
+
+        let unsubTugas = null, unsubSiswa = null, unsubPertemuan = null, unsubDiskusiLive = null, unsubSemuaDiskusi = null, unsubMateri = null, unsubEvaluasi = null;
+
+        function renderTabelPertemuanLokal() {
+            const tbody = document.getElementById('tabel-pertemuan'); tbody.innerHTML = '';
+            const data = window.globalPertemuan.filter(p => p.semester === window.activeSemester);
+            data.sort((a,b) => (b.dibuat_pada?.toMillis()||0) - (a.dibuat_pada?.toMillis()||0));
+            if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada tugas di semester ini.</td></tr>'; return; }
+            data.forEach((p, idx) => {
+                let d = p.deadline ? new Date(p.deadline).toLocaleString('id-ID') : "Tanpa Batas";
+                let btnHtml = `<div class="btn-group-custom"><button class="btn btn-sm btn-outline-primary" onclick="window.bukaEditPertemuan('${p.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-outline-danger" onclick="window.hapusPertemuanLokal('${p.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button></div>`;
+                let forumHtml = `<button class="btn btn-sm btn-primary-custom" onclick="window.bukaPantauDiskusi('${p.id}')"><i class="fa-solid fa-comments"></i> Pantau</button>`;
+                let tr = document.createElement('tr'); tr.innerHTML = `<td class="fw-bold">${idx+1}. ${p.judul}</td><td>${d}</td><td>${forumHtml}</td><td>${btnHtml}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTabelMateriLokal() {
+            const tbody = document.getElementById('tabel-materi'); tbody.innerHTML = '';
+            const data = window.globalMateri.filter(m => m.semester === window.activeSemester);
+            data.sort((a,b) => (b.dibuat_pada?.toMillis()||0) - (a.dibuat_pada?.toMillis()||0));
+            if(data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada materi di semester ini.</td></tr>'; return; }
+            data.forEach((m, idx) => {
+                let badgeTipe = '';
+                if(m.tipe === 'youtube') badgeTipe = '<span class="badge bg-danger"><i class="fa-brands fa-youtube"></i> YouTube</span>';
+                else if(m.tipe === 'pdf') badgeTipe = '<span class="badge bg-danger"><i class="fa-solid fa-file-pdf"></i> PDF</span>';
+                else if(m.tipe === 'gambar') badgeTipe = '<span class="badge bg-success"><i class="fa-solid fa-image"></i> Gambar</span>';
+                else if(m.tipe === 'link_drive' || m.tipe === 'artikel') badgeTipe = '<span class="badge bg-primary"><i class="fa-solid fa-link"></i> Link</span>';
+                else badgeTipe = '<span class="badge bg-secondary"><i class="fa-solid fa-file"></i> File</span>';
+                
+                let btnHtml = `<div class="btn-group-custom"><button class="btn btn-sm btn-outline-primary" onclick="window.bukaEditMateri('${m.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-outline-danger" onclick="window.hapusMateriLokal('${m.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button></div>`;
+                let d = m.dibuat_pada ? m.dibuat_pada.toDate().toLocaleDateString('id-ID') : "-";
+                let tr = document.createElement('tr'); tr.innerHTML = `<td class="fw-bold">${idx+1}. ${m.judul}</td><td>${badgeTipe}</td><td>${d}</td><td>${btnHtml}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function reveal() { var reveals = document.querySelectorAll(".reveal"); for (var i = 0; i < reveals.length; i++) { var windowHeight = window.innerHeight; var elementTop = reveals[i].getBoundingClientRect().top; if (elementTop < windowHeight - 50) reveals[i].classList.add("active"); } }
+        window.addEventListener("scroll", reveal);
+
+        window.toggleTheme = function() {
+            const html = document.documentElement; html.classList.toggle('dark-mode');
+            const isDark = html.classList.contains('dark-mode'); localStorage.setItem('civic_guru_theme', isDark ? 'dark' : 'light');
+            const textEl = document.getElementById('theme-text'); const iconEl = document.querySelector('#btn-theme-toggle i.fa-solid');
+            if(textEl && iconEl) { textEl.innerText = isDark ? 'Mode Terang' : 'Mode Gelap'; iconEl.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; }
+            const mobBtn = document.getElementById('mob-btn-theme');
+            if (mobBtn) { mobBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i><span>Terang</span>' : '<i class="fa-solid fa-moon"></i><span>Gelap</span>'; }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if(userDoc.exists()) {
+                        const dbRole = userDoc.data().role;
+                        if(dbRole === 'siswa') { window.navigateTo('index.html'); return; }
+                        localStorage.setItem('civic_role', dbRole);
+                        document.getElementById('display-name').innerText = user.displayName || "Pendidik";
+                        muatDaftarKelasGuru(user.uid);
+                        setTimeout(reveal, 100);
+                    } else { window.navigateTo('login.html'); }
+                } catch(e) { console.error("Error:", e); }
+            } else { window.navigateTo('login.html'); }
+        });
+
+        window.switchView = function(view) {
+            document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`view-${view}`).classList.add('active');
+            document.getElementById(`nav-${view}`).classList.add('active');
+            if(view === 'arsip') muatDaftarKelasArsip(auth.currentUser.uid); 
+            else muatDaftarKelasGuru(auth.currentUser.uid);
+            setTimeout(reveal, 100);
+        };
+
+        document.getElementById('formBuatKelas').addEventListener('submit', async (e) => {
+            e.preventDefault(); const btn = document.getElementById('btn-submit-kelas'); btn.disabled = true;
+            const kodeUnik = 'PPKN-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+            try { await setDoc(doc(db, "kelas", kodeUnik), { nama_kelas: document.getElementById('inputNamaKelas').value, guru_uid: auth.currentUser.uid, dibuat_pada: serverTimestamp(), kode_kelas: kodeUnik, siklus_aktif: true }); alert(`Kelas dibuat! Kode: ${kodeUnik}`); buatKelasModal.hide(); document.getElementById('formBuatKelas').reset(); muatDaftarKelasGuru(auth.currentUser.uid, kodeUnik); } catch (error) { alert("Gagal"); } finally { btn.disabled = false; }
+        });
+
+        async function muatDaftarKelasGuru(uid, targetKode = null) {
+            const sel = document.getElementById('pilih-kelas');
+            try {
+                const q = query(collection(db, "kelas"), where("guru_uid", "==", uid), where("siklus_aktif", "==", true));
+                const snap = await getDocs(q); sel.innerHTML = '';
+                if(snap.empty) { sel.innerHTML = '<option value="">Buat Kelas Dulu!</option>'; document.getElementById('display-kode-kelas').style.display = 'none'; return; }
+                let first = null;
+                snap.forEach((d) => { if(!first) first = d.data().kode_kelas; let opt = document.createElement('option'); opt.value = d.data().kode_kelas; opt.text = d.data().nama_kelas; sel.appendChild(opt); });
+                sel.value = targetKode || first; window.gantiKelasAktif(targetKode || first);
+            } catch (error) { sel.innerHTML = '<option value="">Error DB!</option>'; }
+        }
+
+        window.copyKodeKelas = function() { navigator.clipboard.writeText(window.activeKodeKelas); alert("Kode disalin!"); };
+        
+        window.gantiSemester = function(sem) { 
+            window.activeSemester = sem; 
+            document.getElementById('label-smt-pertemuan').innerText = sem; document.getElementById('label-smt-tugas').innerText = sem; 
+            document.getElementById('label-smt-materi').innerText = sem; document.getElementById('label-smt-evaluasi').innerText = sem; 
+            renderTabelPertemuanLokal(); renderLaciTugasLokal(); renderTabelMateriLokal(); renderTabelEvaluasiLokal();
+        };
+
+        window.gantiKelasAktif = function(kode) {
+            if(!kode) return; window.activeKodeKelas = kode;
+            document.getElementById('display-kode-kelas').style.display = 'inline-flex'; document.getElementById('text-kode-kelas').innerText = kode;
+            if(unsubTugas) unsubTugas(); if(unsubSiswa) unsubSiswa(); if(unsubPertemuan) unsubPertemuan(); if(unsubSemuaDiskusi) unsubSemuaDiskusi(); if(unsubMateri) unsubMateri(); if(unsubEvaluasi) unsubEvaluasi();
+            muatEngineMasterGlobal(kode);
+        };
+
+        function muatEngineMasterGlobal(kode) {
+            unsubSiswa = onSnapshot(query(collection(db, "users"), where("kode_kelas", "==", kode), where("role", "==", "siswa")), (snap) => { window.globalSiswa = snap.docs.map(d => ({uid: d.id, ...d.data()})); document.getElementById('stat-total-siswa').innerText = snap.size; hitungXPGlobalDanRender(); });
+            unsubPertemuan = onSnapshot(query(collection(db, "pertemuan"), where("kode_kelas", "==", kode)), (snap) => { window.globalPertemuan = snap.docs.map(d => ({id: d.id, ...d.data()})); document.getElementById('stat-total-pertemuan').innerText = window.globalPertemuan.length; renderTabelPertemuanLokal(); });
+            unsubMateri = onSnapshot(query(collection(db, "materi_pembelajaran"), where("kode_kelas", "==", kode)), (snap) => { window.globalMateri = snap.docs.map(d => ({id: d.id, ...d.data()})); renderTabelMateriLokal(); });
+            unsubEvaluasi = onSnapshot(query(collection(db, "evaluasi"), where("kode_kelas", "==", kode)), (snap) => { window.globalEvaluasi = snap.docs.map(d => ({id: d.id, ...d.data()})); document.getElementById('stat-total-evaluasi').innerText = window.globalEvaluasi.length; renderTabelEvaluasiLokal(); });
+            unsubTugas = onSnapshot(query(collection(db, "tugas_masuk"), where("kode_kelas", "==", kode)), (snap) => { window.globalTugas = snap.docs.map(d => ({id: d.id, ...d.data()})); renderLaciTugasLokal(); hitungXPGlobalDanRender(); });
+            unsubSemuaDiskusi = onSnapshot(query(collection(db, "forum_diskusi"), where("kode_kelas", "==", kode)), (snap) => { window.globalForum = snap.docs.map(d => d.data()); let activeUsers = new Set(window.globalForum.filter(f => f.role === 'siswa').map(f => f.uid)).size; document.getElementById('stat-partisipasi-diskusi').innerText = activeUsers.toString(); hitungXPGlobalDanRender(); });
+        }
+
+        
+        function hitungXPGlobalDanRender() {
+            const tbody = document.getElementById('tabel-level-siswa'); tbody.innerHTML = '';
+            if(window.globalSiswa.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada siswa mendaftar.</td></tr>'; return; }
+            
+            window.globalSiswa.forEach(s => {
+                let totalXP = parseInt(s.xp_manual || 0); 
+                let myTasks = window.globalTugas.filter(t => t.uid === s.uid);
+                let myForumPids = new Set(window.globalForum.filter(f => f.uid === s.uid).map(f => f.pertemuan_id));
+
+                myTasks.forEach(t => {
+                    let isPertemuanAda = window.globalPertemuan.some(p => p.id === t.pertemuan_id);
+                    let isKuisAda = window.globalEvaluasi.some(e => e.id === t.pertemuan_id);
+                    if(isPertemuanAda || isKuisAda) {
+                        if(t.nilai) totalXP += parseInt(t.nilai);
+                        if(isPertemuanAda && myForumPids.has(t.pertemuan_id)) totalXP += 333; 
+                    }
+                });
+
+                let badgeClass = "badge-gray"; let rankName = "Kadet Sipil";
+                if(totalXP >= 8000) { badgeClass = "badge-orange"; rankName = "Tokoh Bangsa"; } 
+                else if (totalXP >= 3000) { badgeClass = "badge-blue"; rankName = "Patriot Aktif"; }
+                
+                if(s.pangkat_manual) {
+                    rankName = s.pangkat_manual + " (Manual)";
+                    badgeClass = (s.pangkat_manual === "Tokoh Bangsa") ? "badge-orange" : (s.pangkat_manual === "Patriot Aktif" ? "badge-blue" : "badge-gray");
+                }
+
+                const tr = document.createElement('tr'); 
+                tr.innerHTML = `
+                    <td><button class="btn-action w-auto px-2" style="font-weight:600" onclick="window.bukaModalEditXP('${s.uid}', '${s.nama.replace(/'/g, "\\'")}', ${s.xp_manual||0}, '${s.pangkat_manual||''}')"><i class="fa-solid fa-pen fa-xs me-1"></i> ${s.nama}</button></td>
+                    <td>${myTasks.length} Disetor</td>
+                    <td style="font-weight:600; color:var(--success);">${totalXP} XP</td>
+                    <td><span class="badge-soft ${badgeClass}">${rankName}</span></td>
+                `; 
+                tbody.appendChild(tr);
+            });
+        }
+
+        
+        
+        
+        window.bukaModalBuatEvaluasi = function() {
+            document.getElementById('formBuatEvaluasi').reset();
+            document.getElementById('editEvaluasiId').value = "";
+            document.getElementById('titleEvaluasiModal').innerHTML = '<i class="fa-solid fa-stopwatch me-2 text-primary"></i> Rilis Kuis Evaluasi Baru';
+            document.getElementById('questions-container').innerHTML = ''; 
+            window.tambahKartuSoal(); 
+            buatEvaluasiModalInstance.show();
+        };
+
+        window.tambahKartuSoal = function(dataSoal = null) {
+            const container = document.getElementById('questions-container');
+            const soalCount = container.children.length + 1;
+            const tipeSoal = dataSoal ? dataSoal.tipe : 'pilihan_ganda';
+            const valQ = dataSoal ? dataSoal.pertanyaan.replace(/"/g, '&quot;') : '';
+            const valPoin = dataSoal ? dataSoal.poin : 100;
+
+            const card = document.createElement('div');
+            card.className = 'question-card shadow-sm';
+            card.innerHTML = `
+                <button type="button" class="btn-remove" onclick="this.closest('.question-card').remove()"><i class="fa-solid fa-xmark"></i></button>
+                <div class="mb-3">
+                    <span class="badge bg-primary text-white mb-2">Soal #${soalCount}</span>
+                    <select class="form-select fw-bold q-type" onchange="window.renderOpsiSoal(this)">
+                        <option value="pilihan_ganda" ${tipeSoal==='pilihan_ganda'?'selected':''}>Pilihan Ganda (1 Jawaban Benar)</option>
+                        <option value="pilihan_ganda_kompleks" ${tipeSoal==='pilihan_ganda_kompleks'?'selected':''}>Pilihan Ganda Kompleks (Lebih dari 1 Benar)</option>
+                        <option value="benar_salah" ${tipeSoal==='benar_salah'?'selected':''}>Benar / Salah</option>
+                        <option value="esai" ${tipeSoal==='esai'?'selected':''}>Esai (Manual Review)</option>
+                    </select>
+                </div>
+                <div class="mb-3"><label class="form-label small fw-bold">Pertanyaan</label><textarea class="form-control q-text" rows="2" required>${valQ}</textarea></div>
+                
+                <div class="q-opsi-container mb-3"></div>
+
+                <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label small fw-bold text-warning">Poin (XP)</label><input type="number" class="form-control border-warning q-poin" value="${valPoin}" min="1" required></div>
+                </div>
+            `;
+            container.appendChild(card);
+            window.renderOpsiSoal(card.querySelector('.q-type'), dataSoal); // Auto render pertama
+            setTimeout(() => { document.querySelector('#buatEvaluasiModal .modal-body').scrollTo({top: 9999, behavior: 'smooth'}); }, 100);
+        };
+
+        window.renderOpsiSoal = function(selectEl, dataSoal = null) {
+            const container = selectEl.closest('.question-card').querySelector('.q-opsi-container');
+            const tipe = selectEl.value;
+            let html = '';
+
+            if(tipe === 'pilihan_ganda') {
+                const a = dataSoal && dataSoal.opsi ? dataSoal.opsi.a.replace(/"/g, '&quot;') : '';
+                const b = dataSoal && dataSoal.opsi ? dataSoal.opsi.b.replace(/"/g, '&quot;') : '';
+                const c = dataSoal && dataSoal.opsi ? dataSoal.opsi.c.replace(/"/g, '&quot;') : '';
+                const d = dataSoal && dataSoal.opsi ? dataSoal.opsi.d.replace(/"/g, '&quot;') : '';
+                const k = dataSoal ? dataSoal.jawaban_benar : 'a';
+                html = `
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><div class="input-group"><span class="input-group-text fw-bold">A</span><input type="text" class="form-control q-opt-a" value="${a}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><span class="input-group-text fw-bold">B</span><input type="text" class="form-control q-opt-b" value="${b}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><span class="input-group-text fw-bold">C</span><input type="text" class="form-control q-opt-c" value="${c}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><span class="input-group-text fw-bold">D</span><input type="text" class="form-control q-opt-d" value="${d}" required></div></div>
+                    </div>
+                    <label class="form-label small fw-bold text-success">Kunci Jawaban</label>
+                    <select class="form-select border-success q-correct" required><option value="a" ${k==='a'?'selected':''}>A</option><option value="b" ${k==='b'?'selected':''}>B</option><option value="c" ${k==='c'?'selected':''}>C</option><option value="d" ${k==='d'?'selected':''}>D</option></select>
+                `;
+            } else if (tipe === 'pilihan_ganda_kompleks') {
+                const a = dataSoal && dataSoal.opsi ? dataSoal.opsi.a.replace(/"/g, '&quot;') : '';
+                const b = dataSoal && dataSoal.opsi ? dataSoal.opsi.b.replace(/"/g, '&quot;') : '';
+                const c = dataSoal && dataSoal.opsi ? dataSoal.opsi.c.replace(/"/g, '&quot;') : '';
+                const d = dataSoal && dataSoal.opsi ? dataSoal.opsi.d.replace(/"/g, '&quot;') : '';
+                const kArray = dataSoal && Array.isArray(dataSoal.jawaban_benar) ? dataSoal.jawaban_benar : [];
+                html = `
+                    <label class="form-label small fw-bold text-success mb-1">Isi Opsi & Centang Jawaban Benar (Bisa > 1)</label>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><div class="input-group"><div class="input-group-text"><input class="form-check-input mt-0 q-chk-a" type="checkbox" ${kArray.includes('a')?'checked':''}></div><input type="text" class="form-control q-opt-a" placeholder="Opsi A" value="${a}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><div class="input-group-text"><input class="form-check-input mt-0 q-chk-b" type="checkbox" ${kArray.includes('b')?'checked':''}></div><input type="text" class="form-control q-opt-b" placeholder="Opsi B" value="${b}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><div class="input-group-text"><input class="form-check-input mt-0 q-chk-c" type="checkbox" ${kArray.includes('c')?'checked':''}></div><input type="text" class="form-control q-opt-c" placeholder="Opsi C" value="${c}" required></div></div>
+                        <div class="col-md-6"><div class="input-group"><div class="input-group-text"><input class="form-check-input mt-0 q-chk-d" type="checkbox" ${kArray.includes('d')?'checked':''}></div><input type="text" class="form-control q-opt-d" placeholder="Opsi D" value="${d}" required></div></div>
+                    </div>
+                `;
+            } else if (tipe === 'benar_salah') {
+                const k = dataSoal ? dataSoal.jawaban_benar : 'benar';
+                html = `
+                    <label class="form-label small fw-bold text-success">Kunci Jawaban</label>
+                    <select class="form-select border-success q-correct" required><option value="benar" ${k==='benar'?'selected':''}>Pernyataan Benar</option><option value="salah" ${k==='salah'?'selected':''}>Pernyataan Salah</option></select>
+                `;
+            } else if (tipe === 'esai') {
+                const k = dataSoal && dataSoal.jawaban_benar ? dataSoal.jawaban_benar.replace(/"/g, '&quot;') : '';
+                html = `
+                    <label class="form-label small fw-bold text-info">Kriteria Penilaian / Kunci Esai (Hanya dilihat Guru)</label>
+                    <textarea class="form-control border-info q-correct-text" rows="2" placeholder="Siswa harus menyebutkan...">${k}</textarea>
+                    <small class="text-muted d-block mt-1"><i class="fa-solid fa-circle-info"></i> Soal esai tidak dinilai otomatis, butuh review manual.</small>
+                `;
+            }
+            container.innerHTML = html;
+        };
+
+        document.getElementById('formBuatEvaluasi').addEventListener('submit', async (e) => {
+            e.preventDefault(); if(!window.activeKodeKelas) { alert("Pilih kelas!"); return; }
+            const questionCards = document.querySelectorAll('.question-card');
+            if(questionCards.length === 0) { alert("Minimal 1 soal!"); return; }
+            
+            let listSoal = []; let isValid = true;
+            questionCards.forEach(card => {
+                let qText = card.querySelector('.q-text').value.trim();
+                let qType = card.querySelector('.q-type').value;
+                let poin = parseInt(card.querySelector('.q-poin').value) || 100;
+                
+                let soalObj = { pertanyaan: qText, tipe: qType, poin: poin };
+
+                if (qType === 'pilihan_ganda') {
+                    soalObj.opsi = { a: card.querySelector('.q-opt-a').value.trim(), b: card.querySelector('.q-opt-b').value.trim(), c: card.querySelector('.q-opt-c').value.trim(), d: card.querySelector('.q-opt-d').value.trim() };
+                    soalObj.jawaban_benar = card.querySelector('.q-correct').value;
+                    if(!soalObj.opsi.a || !soalObj.opsi.b) isValid = false;
+                } else if (qType === 'pilihan_ganda_kompleks') {
+                    soalObj.opsi = { a: card.querySelector('.q-opt-a').value.trim(), b: card.querySelector('.q-opt-b').value.trim(), c: card.querySelector('.q-opt-c').value.trim(), d: card.querySelector('.q-opt-d').value.trim() };
+                    let arrKunci = [];
+                    if(card.querySelector('.q-chk-a').checked) arrKunci.push('a');
+                    if(card.querySelector('.q-chk-b').checked) arrKunci.push('b');
+                    if(card.querySelector('.q-chk-c').checked) arrKunci.push('c');
+                    if(card.querySelector('.q-chk-d').checked) arrKunci.push('d');
+                    soalObj.jawaban_benar = arrKunci;
+                    if(arrKunci.length === 0) { alert("Pilihan Ganda Kompleks butuh minimal 1 kunci jawaban dicentang!"); isValid = false; }
+                } else if (qType === 'benar_salah') {
+                    soalObj.jawaban_benar = card.querySelector('.q-correct').value;
+                } else if (qType === 'esai') {
+                    soalObj.jawaban_benar = card.querySelector('.q-correct-text').value.trim();
+                }
+
+                if(!qText) isValid = false;
+                listSoal.push(soalObj);
+            });
+            if(!isValid) { alert("Isi semua bidang pertanyaan dan opsi dengan benar!"); return; }
+            
+            const btn = document.getElementById('btn-submit-evaluasi'); btn.disabled = true;
+            const editId = document.getElementById('editEvaluasiId').value;
+            const dataObj = { kode_kelas: window.activeKodeKelas, semester: document.getElementById('inputSemesterEvaluasi').value, judul: document.getElementById('inputJudulEvaluasi').value.trim(), deadline: document.getElementById('inputDeadlineEvaluasi').value, soal_list: listSoal };
+            
+            try {
+                if(editId) { await updateDoc(doc(db, "evaluasi", editId), dataObj); alert("Kuis diperbarui!");} 
+                else { dataObj.dibuat_pada = serverTimestamp(); await addDoc(collection(db, "evaluasi"), dataObj); alert("Kuis dirilis!");}
+                buatEvaluasiModalInstance.hide();
+            } catch(err) { alert("Gagal."); } finally { btn.disabled = false; }
+        });
+
+        function renderTabelEvaluasiLokal() {
+            const tbody = document.getElementById('tabel-evaluasi'); tbody.innerHTML = '';
+            let filtered = window.globalEvaluasi.filter(e => e.semester === window.activeSemester);
+            filtered.sort((a,b) => (b.dibuat_pada?.toMillis()||0) - (a.dibuat_pada?.toMillis()||0));
+            if(filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada kuis di semester ini.</td></tr>'; return;}
+            filtered.forEach(ev => {
+                let dl = ev.deadline ? new Date(ev.deadline).toLocaleString('id-ID') : "Tanpa Batas";
+                const totalXP = ev.soal_list.reduce((sum, item) => sum + item.poin, 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="fixed-title-col" style="font-weight:600;">${ev.judul}</td>
+                    <td><span class="badge-soft badge-blue">${ev.soal_list.length} Soal</span> <span style="font-size:0.8rem; color:var(--text-muted)">Max ${totalXP} XP</span></td>
+                    <td style="color:var(--danger); font-size:0.85rem;"><i class="fa-regular fa-clock me-1"></i> ${dl}</td>
+                    <td>
+                        <button class="btn-action edit" onclick="window.bukaEditEvaluasi('${ev.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action delete" onclick="window.hapusEvaluasi('${ev.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        
+        window.hapusEvaluasi = async function(id) { 
+            if(confirm("Hapus kuis ini secara permanen? Semua nilai siswa untuk kuis ini juga akan terhapus otomatis!")) {
+                try {
+                    await deleteDoc(doc(db, "evaluasi", id));
+                    const qTugas = query(collection(db, "tugas_masuk"), where("pertemuan_id", "==", id));
+                    const snapTugas = await getDocs(qTugas);
+                    snapTugas.forEach(async (d) => { await deleteDoc(doc(db, "tugas_masuk", d.id)); });
+                } catch(e) { alert("Gagal menghapus kuis."); }
+            }
+        };
+
+        
+        window.hapusTugasMasuk = async function(id) { 
+            if(confirm("Yakin menghapus berkas tugas ini secara permanen?")) {
+                try {
+                    await deleteDoc(doc(db, "tugas_masuk", id)); 
+                    
+                } catch(e) { alert("Gagal menarik tugas."); }
+            }
+        };
+
+        window.bukaEditEvaluasi = function(id) {
+            const ev = window.globalEvaluasi.find(x => x.id === id); if(!ev) return;
+            document.getElementById('editEvaluasiId').value = ev.id; document.getElementById('inputJudulEvaluasi').value = ev.judul; document.getElementById('inputSemesterEvaluasi').value = ev.semester; document.getElementById('inputDeadlineEvaluasi').value = ev.deadline || "";
+            document.getElementById('titleEvaluasiModal').innerHTML = '<i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Edit Kuis';
+            const container = document.getElementById('questions-container'); container.innerHTML = '';
+            ev.soal_list.forEach(soal => window.tambahKartuSoal(soal));
+            buatEvaluasiModalInstance.show();
+        };
+
+        window.bukaEditPertemuan = function(id) {
+            const p = window.globalPertemuan.find(x => x.id === id); if(!p) return;
+            document.getElementById('editPertemuanId').value = p.id;
+            document.getElementById('editJudulPertemuan').value = p.judul;
+            document.getElementById('editDeskripsiPertemuan').value = p.deskripsi;
+            document.getElementById('editDeadline').value = p.deadline || "";
+            document.getElementById('editIzinkanLink').checked = p.izinkan_link !== false;
+            editPertemuanModal.show();
+        };
+
+        document.getElementById('formEditPertemuan').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-update-pertemuan'); btn.disabled = true;
+            try {
+                await updateDoc(doc(db, "pertemuan", document.getElementById('editPertemuanId').value), {
+                    judul: document.getElementById('editJudulPertemuan').value.trim(),
+                    deskripsi: document.getElementById('editDeskripsiPertemuan').value.trim(),
+                    deadline: document.getElementById('editDeadline').value,
+                    izinkan_link: document.getElementById('editIzinkanLink').checked
+                });
+                editPertemuanModal.hide();
+                alert("Tugas diperbarui!");
+            } catch (error) { alert("Gagal memperbarui."); } finally { btn.disabled = false; }
+        });
+
+        window.hapusPertemuanLokal = async function(id) {
+            if(confirm("Hapus tugas ini? Ini akan menghapus semua pengumpulan dari siswa untuk tugas ini!")) {
+                try {
+                    await deleteDoc(doc(db, "pertemuan", id));
+                    const qTugas = query(collection(db, "tugas_masuk"), where("pertemuan_id", "==", id));
+                    const snapTugas = await getDocs(qTugas);
+                    snapTugas.forEach(async (d) => { await deleteDoc(doc(db, "tugas_masuk", d.id)); });
+                } catch(e) { alert("Gagal menghapus."); }
+            }
+        };
+
+        
+        window.toggleMateriInput = function() { const tipe = document.getElementById('inputTipeMateri').value; const linkDiv = document.getElementById('materi-input-link'); const fileDiv = document.getElementById('materi-input-file'); const urlInput = document.getElementById('inputUrlMateri'); if (['pdf', 'gambar', 'dokumen_lain'].includes(tipe)) { linkDiv.classList.add('d-none'); fileDiv.classList.remove('d-none'); urlInput.removeAttribute('required'); } else { linkDiv.classList.remove('d-none'); fileDiv.classList.add('d-none'); urlInput.setAttribute('required', 'true'); } };
+        window.bukaModalBuatMateri = function() { document.getElementById('formBuatMateri').reset(); document.getElementById('editMateriId').value = ""; document.getElementById('titleMateriModal').innerHTML = '<i class="fa-solid fa-book-open me-2 text-primary"></i> Rilis Materi'; document.getElementById('materi-file-info').classList.add('d-none'); window.toggleMateriInput(); buatMateriModalInstance.show(); };
+        document.getElementById('inputFileMateriLocal').addEventListener('change', function() { const warning = document.getElementById('file-size-warning'); if (this.files.length > 0 && this.files[0].size > 1024 * 1024) { warning.classList.remove('d-none'); this.value = ''; } else { warning.classList.add('d-none'); } });
+        document.getElementById('formBuatMateri').addEventListener('submit', async (e) => { e.preventDefault(); if(!window.activeKodeKelas) return; const btn = document.getElementById('btn-submit-materi'); const editId = document.getElementById('editMateriId').value; const tipe = document.getElementById('inputTipeMateri').value; let urlKonten = document.getElementById('inputUrlMateri').value.trim(); let fileBase64 = "", fileName = ""; if (['pdf', 'gambar', 'dokumen_lain'].includes(tipe)) { const fileInput = document.getElementById('inputFileMateriLocal'); if (fileInput.files.length > 0) { const file = fileInput.files[0]; if (file.size > 1024 * 1024) { alert("File > 1MB! Gunakan link."); return; } btn.disabled = true; fileName = file.name; fileBase64 = await new Promise((res) => { const r = new FileReader(); r.onload = (e) => res(e.target.result); r.readAsDataURL(file); }); urlKonten = ""; } else if (editId === "") { alert("Pilih file!"); return; } } else { if(!urlKonten) { alert("URL kosong!"); return; } } btn.disabled = true; try { let dataObj = { kode_kelas: window.activeKodeKelas, semester: document.getElementById('inputSemesterMateri').value, tipe: tipe, judul: document.getElementById('inputJudulMateri').value.trim(), deskripsi: document.getElementById('inputDeskripsiMateri').value.trim() }; if (tipe === 'youtube' || tipe === 'link_drive' || tipe === 'artikel') { dataObj.url_konten = urlKonten; dataObj.file_data = ""; dataObj.nama_file = ""; } else if (fileBase64 !== "") { dataObj.url_konten = ""; dataObj.file_data = fileBase64; dataObj.nama_file = fileName; } if (editId) { await updateDoc(doc(db, "materi_pembelajaran", editId), dataObj); } else { dataObj.dibuat_oleh = auth.currentUser.displayName || "Pendidik"; dataObj.dibuat_pada = serverTimestamp(); await addDoc(collection(db, "materi_pembelajaran"), dataObj); } buatMateriModalInstance.hide(); } catch (err) { alert("Gagal."); } finally { btn.disabled = false; } });
+        window.bukaEditMateri = function(id) { const m = window.globalMateri.find(x => x.id === id); if(!m) return; document.getElementById('titleMateriModal').innerHTML = '<i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Edit Materi'; document.getElementById('editMateriId').value = m.id; document.getElementById('inputJudulMateri').value = m.judul; document.getElementById('inputSemesterMateri').value = m.semester; document.getElementById('inputTipeMateri').value = m.tipe; document.getElementById('inputDeskripsiMateri').value = m.deskripsi; document.getElementById('inputUrlMateri').value = m.url_konten || ""; window.toggleMateriInput(); const fileInfo = document.getElementById('materi-file-info'); if (m.file_data && m.nama_file) { fileInfo.innerText = `File: ${m.nama_file}`; fileInfo.classList.remove('d-none'); } else { fileInfo.classList.add('d-none'); } buatMateriModalInstance.show(); };
+        window.hapusMateriLokal = async function(id) { if(confirm("Hapus materi?")) await deleteDoc(doc(db, "materi_pembelajaran", id)); };
+
+        function renderLaciTugasLokal() { const tbody = document.getElementById('tabel-tugas'); tbody.innerHTML = ''; let filtered = window.globalTugas.filter(t => t.semester === window.activeSemester); let waiting = filtered.filter(t => t.status === "Menunggu Nilai").length; document.getElementById('stat-tugas-menunggu').innerText = waiting; if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada tugas yang masuk.</td></tr>`; return; } let grouped = {}; filtered.forEach(t => { if(!grouped[t.uid]) grouped[t.uid] = { nama: t.nama, tasks: [], waiting: 0 }; grouped[t.uid].tasks.push(t); if(t.status === "Menunggu Nilai") grouped[t.uid].waiting++; }); let groupedArr = Object.keys(grouped).map(uid => ({uid, ...grouped[uid]})); groupedArr.sort((a,b) => b.waiting - a.waiting || a.nama.localeCompare(b.nama)); groupedArr.forEach(g => { let badgeWaiting = g.waiting > 0 ? `<span class="badge-soft badge-red">${g.waiting} Menunggu</span>` : `<span class="badge-soft badge-green"><i class="fa-solid fa-check"></i> Tuntas</span>`; let actionBtn = `<button class="btn-action w-auto px-3" onclick="window.bukaDetailTugasSiswa('${g.uid}', '${g.nama.replace(/'/g, "\\'")}', false)"><i class="fa-solid fa-folder-open me-1"></i> Map</button>`; const tr = document.createElement('tr'); tr.innerHTML = `<td><div style="font-weight:600">${g.nama}</div></td><td><span class="badge-soft badge-gray">${g.tasks.length} Berkas</span></td><td>${badgeWaiting}</td><td>${actionBtn}</td>`; tbody.appendChild(tr); }); if(window.activeDetailUid) window.renderDetailTugasSiswa(); }
+        window.bukaDetailTugasSiswa = function(uid, nama, isArsip) { window.activeDetailUid = uid; window.isActiveDetailArsip = isArsip; document.getElementById('detail-nama-siswa').innerText = nama; window.renderDetailTugasSiswa(); detailTugasSiswaModal.show(); };
+        window.tutupDetailTugas = function() { window.activeDetailUid = null; };
+        window.renderDetailTugasSiswa = function() { if(!window.activeDetailUid) return; const tbody = document.getElementById('tabel-detail-tugas-siswa'); tbody.innerHTML = ''; let ds = window.isActiveDetailArsip ? window.dataTugasArsip : window.globalTugas; let myTasks = ds.filter(x => x.uid === window.activeDetailUid && x.semester === (window.isActiveDetailArsip ? window.activeSemesterArsip : window.activeSemester)); myTasks.sort((a,b) => (b.waktu_kumpul?.toMillis()||0) - (a.waktu_kumpul?.toMillis()||0)); if(myTasks.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Map kosong.</td></tr>`; return;} myTasks.forEach(data => { let waktuStr = data.waktu_kumpul ? data.waktu_kumpul.toDate().toLocaleString('id-ID') : "Baru"; let badgeStatus = `<span class="badge-soft badge-orange">${data.status}</span>`; let actionBtn = ""; if (!window.isActiveDetailArsip) { actionBtn = `<button class="btn-action w-auto px-3 me-1" onclick="window.bukaModalNilai('${data.id}', '', '')"><i class="fa-solid fa-pen-to-square me-1"></i> Nilai</button>`; } if(data.status === "Dinilai") { badgeStatus = `<span class="badge-soft badge-green"><i class="fa-solid fa-check"></i> Dinilai (${data.nilai})</span>`; if (!window.isActiveDetailArsip) { let safeUB = (data.umpan_balik || '').replace(/'/g, "\\'").replace(/\n/g, "\\n"); actionBtn = `<button class="btn-action edit w-auto px-3 me-1" onclick="window.bukaModalNilai('${data.id}', ${data.nilai}, '${safeUB}')"><i class="fa-solid fa-pen me-1"></i> Edit</button>`; } } let fileLink = (data.file_data && data.nama_file) ? `<button class="btn-action w-auto px-3 mt-1 d-block" onclick="window.unduhFileSandi('${data.id}', ${window.isActiveDetailArsip})"><i class="fa-solid fa-download"></i> Lokal</button>` : ``; let externalLink = data.link_tugas ? `<a href="${data.link_tugas}" target="_blank" class="btn-action w-auto px-3 mt-1 d-block"><i class="fa-solid fa-link"></i> Link</a>` : ''; const tr = document.createElement('tr'); tr.innerHTML = `<td class="fixed-title-col"><div style="font-weight:600">${data.materi}</div>${fileLink}${externalLink}</td><td style="font-size:0.85rem" class="text-muted">${waktuStr}</td><td>${badgeStatus}</td>${window.isActiveDetailArsip ? '' : `<td>${actionBtn}<button class="btn-action delete" onclick="window.hapusTugasMasuk('${data.id}')"><i class="fa-solid fa-trash"></i></button></td>`}`; tbody.appendChild(tr); }); };
+        
+        window.bukaModalEditXP = function(uid, nama, xpManualAwal, pangkatManualAwal) { document.getElementById('edit-xp-uid').value = uid; document.getElementById('edit-xp-nama-siswa').innerText = nama; document.getElementById('input-xp-manual').value = xpManualAwal || 0; document.getElementById('input-pangkat-manual').value = pangkatManualAwal || ""; modalEditXP.show(); };
+        document.getElementById('formEditXP').addEventListener('submit', async (e) => { e.preventDefault(); const btn = document.getElementById('btn-simpan-xp'); btn.disabled = true; const uid = document.getElementById('edit-xp-uid').value; const xpManualBerapa = parseInt(document.getElementById('input-xp-manual').value) || 0; const pangkatManualBerapa = document.getElementById('input-pangkat-manual').value; try { await updateDoc(doc(db, "users", uid), { xp_manual: xpManualBerapa, pangkat_manual: pangkatManualBerapa }); modalEditXP.hide(); } catch (error) { alert("Gagal memperbarui data."); } finally { btn.disabled = false; } });
+        
+        let activePantauPertemuanId = null; let dataReplyGuruAktif = null;
+        window.bukaPantauDiskusi = function(pertemuanId) { activePantauPertemuanId = pertemuanId; const chatBox = document.getElementById('live-chat-preview'); chatBox.innerHTML = '<div class="text-center text-muted mt-5"><i class="fa-solid fa-spinner fa-spin fs-3"></i></div>'; new bootstrap.Modal(document.getElementById('pantauDiskusiModal')).show(); window.batalReplyGuru(); if(unsubDiskusiLive) unsubDiskusiLive(); unsubDiskusiLive = onSnapshot(query(collection(db, "forum_diskusi"), where("pertemuan_id", "==", pertemuanId)), (snap) => { chatBox.innerHTML = ''; let arr = []; snap.forEach(doc => arr.push(doc.data())); arr.sort((a,b) => (a.createdAt?.toMillis()||0) - (b.createdAt?.toMillis()||0)); if (arr.length === 0) { chatBox.innerHTML = '<div class="text-center text-muted mt-5">Belum ada obrolan.</div>'; return; } arr.forEach((data) => { const b = document.createElement('div'); b.className = `chat-bubble shadow-sm ${data.role === 'guru' ? 'chat-guru' : 'chat-student'}`; let t = data.createdAt ? data.createdAt.toDate().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) : "Now"; let quoteHTML = data.reply_to ? `<div class="quote-box" style="background:rgba(0,0,0,0.1); border-left:3px solid var(--primary); padding:5px 10px; margin-bottom:5px; font-size:0.8rem;"><b>${data.reply_to.nama}:</b> ${data.reply_to.pesan}</div>` : ''; let safeNama = data.nama.replace(/'/g, "\\'"); let safePesan = data.pesan.replace(/'/g, "\\'"); b.innerHTML = `<div style="font-weight:bold; font-size:0.8rem; margin-bottom:3px;">${data.nama}</div>${quoteHTML}<div>${data.pesan}</div><small style="opacity:0.6; font-size:0.7rem; float:right; margin-top:4px;">${t}</small>`; chatBox.appendChild(b); }); chatBox.scrollTop = chatBox.scrollHeight; }); };
+        window.setReplyGuru = function(nama, pesan) { dataReplyGuruAktif = { nama: nama, pesan: pesan }; document.getElementById('reply-target-name-guru').innerText = nama; document.getElementById('reply-target-text-guru').innerText = pesan; document.getElementById('reply-preview-guru').style.display = 'flex'; document.getElementById('chat-msg-guru').focus(); };
+        window.batalReplyGuru = function() { dataReplyGuruAktif = null; document.getElementById('reply-preview-guru').style.display = 'none'; };
+        window.kirimPesanGuru = async function() { const input = document.getElementById('chat-msg-guru'); const msg = input.value.trim(); if (msg === "") return; try { await addDoc(collection(db, "forum_diskusi"), { pertemuan_id: activePantauPertemuanId, kode_kelas: window.activeKodeKelas, uid: auth.currentUser.uid, nama: auth.currentUser.displayName || "Guru", role: 'guru', pesan: msg, reply_to: dataReplyGuruAktif, createdAt: serverTimestamp() }); input.value = ''; window.batalReplyGuru(); } catch (e) { alert("Gagal."); } };
+        document.getElementById('chat-msg-guru').addEventListener('keypress', (e) => { if (e.key === 'Enter') window.kirimPesanGuru(); });
+
+        window.bukaModalNilai = function(id, n = '', f = '') { detailTugasSiswaModal.hide(); document.getElementById('nilaiDocId').value = id; document.getElementById('inputNilai').value = n; document.getElementById('inputFeedback').value = f.replace(/\\n/g, '\n'); nilaiModal.show(); };
+        window.tutupModalNilai = function() { nilaiModal.hide(); detailTugasSiswaModal.show(); }
+        document.getElementById('formPenilaian').addEventListener('submit', async (e) => { e.preventDefault(); const btn = document.getElementById('btn-simpan-nilai'); btn.disabled = true; try { await updateDoc(doc(db, "tugas_masuk", document.getElementById('nilaiDocId').value), { status: "Dinilai", nilai: parseInt(document.getElementById('inputNilai').value), umpan_balik: document.getElementById('inputFeedback').value }); nilaiModal.hide(); detailTugasSiswaModal.show(); } catch (error) { alert("Gagal."); } finally { btn.disabled = false; } });
+
+        async function muatDaftarKelasArsip(uid) { const sel = document.getElementById('pilih-kelas-arsip'); try { const q = query(collection(db, "kelas"), where("guru_uid", "==", uid), where("siklus_aktif", "==", false)); const snap = await getDocs(q); sel.innerHTML = ''; if(snap.empty) { sel.innerHTML = '<option value="">-- Belum ada arsip --</option>'; document.getElementById('tabel-level-siswa-arsip').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Kosong</td></tr>'; document.getElementById('tabel-tugas-arsip').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Kosong</td></tr>'; return; } let firstKode = null; snap.forEach((d) => { const k = d.data(); if(!firstKode) firstKode = k.kode_kelas; let opt = document.createElement('option'); opt.value = k.kode_kelas; opt.text = k.nama_kelas + " (Arsip)"; sel.appendChild(opt); }); window.gantiKelasArsip(firstKode); } catch (error) { sel.innerHTML = '<option value="">Error DB!</option>'; } }
+        window.gantiSemesterArsip = function(sem) { window.activeSemesterArsip = sem; if(window.activeKodeKelasArsip) window.gantiKelasArsip(window.activeKodeKelasArsip); };
+        window.gantiKelasArsip = async function(kode) { if(!kode) return; window.activeKodeKelasArsip = kode; const tbodySiswa = document.getElementById('tabel-level-siswa-arsip'); tbodySiswa.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted"><i class="fa-solid fa-spinner fa-spin"></i> Menarik data arsip...</td></tr>'; try { const qSiswa = query(collection(db, "users"), where("lulus_dari", "==", kode), where("role", "==", "siswa")); const snapSiswa = await getDocs(qSiswa); let arrSiswa = []; snapSiswa.forEach(d => arrSiswa.push({uid: d.id, ...d.data()})); const qTugas = query(collection(db, "tugas_masuk"), where("kode_kelas", "==", kode)); const snapTugas = await getDocs(qTugas); window.dataTugasArsip = []; snapTugas.forEach(d => window.dataTugasArsip.push({id: d.id, ...d.data()})); const qForum = query(collection(db, "forum_diskusi"), where("kode_kelas", "==", kode)); const snapForum = await getDocs(qForum); let arrForum = []; snapForum.forEach(d => arrForum.push(d.data())); tbodySiswa.innerHTML = ''; if(arrSiswa.length === 0) { tbodySiswa.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Tidak ada siswa.</td></tr>'; } arrSiswa.forEach(s => { let totalXP = s.xp_manual || 0; let myTasks = window.dataTugasArsip.filter(t => t.uid === s.uid); myTasks.forEach(task => { if(arrForum.some(f => f.uid === s.uid && f.pertemuan_id === task.pertemuan_id)) totalXP += 333; if(task.nilai) totalXP += parseInt(task.nilai); }); let badgeClass = "badge-gray"; let rankName = "Kadet Sipil"; if(totalXP >= 8000) { badgeClass = "badge-orange"; rankName = "Tokoh Bangsa"; } else if (totalXP >= 3000) { badgeClass = "badge-blue"; rankName = "Patriot Aktif"; } if(s.pangkat_manual) { rankName = s.pangkat_manual; badgeClass = (rankName === "Tokoh Bangsa") ? "badge-orange" : (rankName === "Patriot Aktif" ? "badge-blue" : "badge-gray"); } const tr = document.createElement('tr'); tr.innerHTML = `<td style="font-weight:600">${s.nama}</td><td>${myTasks.length} Tugas Selesai</td><td class="fw-bold text-success">${totalXP} XP</td><td><span class="badge-soft ${badgeClass}">${rankName}</span></td>`; tbodySiswa.appendChild(tr); }); 
+            const tbodyTugas = document.getElementById('tabel-tugas-arsip'); tbodyTugas.innerHTML = ''; let filteredTugasArsip = window.dataTugasArsip.filter(t => t.semester === window.activeSemesterArsip); if (filteredTugasArsip.length === 0) { tbodyTugas.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Belum ada data.</td></tr>`; } else { let grouped = {}; filteredTugasArsip.forEach(t => { if(!grouped[t.uid]) grouped[t.uid] = { nama: t.nama, tasks: [] }; grouped[t.uid].tasks.push(t); }); Object.keys(grouped).forEach(uid => { let g = grouped[uid]; let allDone = g.tasks.every(x => x.status === "Dinilai"); let statusAkhir = allDone ? `<span class="badge-soft badge-green"><i class="fa-solid fa-check"></i> Semua Dinilai</span>` : `<span class="badge-soft badge-gray">Ada yang kosong</span>`; let actionBtn = `<button class="btn-action w-auto px-3" onclick="window.bukaDetailTugasSiswa('${uid}', '${g.nama.replace(/'/g, "\\'")}', true)"><i class="fa-solid fa-folder-open me-1"></i> Map</button>`; const tr = document.createElement('tr'); tr.innerHTML = `<td><div style="font-weight:600">${g.nama}</div></td><td><span class="badge-soft badge-gray">${g.tasks.length} Berkas</span></td><td>${statusAkhir}</td><td>${actionBtn}</td>`; tbodyTugas.appendChild(tr); }); } setTimeout(reveal, 100); } catch (e) { tbodySiswa.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Error arsip.</td></tr>'; } }
+        window.hapusArsipSiklus = async function() { if(!window.activeKodeKelasArsip) return; if(!confirm("Hapus permanen arsip ini?")) return; try { const qK = query(collection(db, "kelas"), where("kode_kelas", "==", window.activeKodeKelasArsip)); const snapK = await getDocs(qK); snapK.forEach(async (d) => { await deleteDoc(doc(db, "kelas", d.id)); }); alert("Arsip musnah."); window.location.reload(); } catch (e) { alert("Gagal."); } }
+        window.akhiriSiklusKelas = async function() { if(!window.activeKodeKelas) return; if(!confirm("Akhiri siklus dan arsipkan?")) return; window.exportRekapCSV('main'); try { const qKelas = query(collection(db, "kelas"), where("kode_kelas", "==", window.activeKodeKelas)); const snapKelas = await getDocs(qKelas); snapKelas.forEach(async (d) => { await updateDoc(doc(db, "kelas", d.id), { siklus_aktif: false }); }); const qUsers = query(collection(db, "users"), where("kode_kelas", "==", window.activeKodeKelas)); const snapUsers = await getDocs(qUsers); snapUsers.forEach(async (d) => { await updateDoc(doc(db, "users", d.id), { kode_kelas: null, lulus_dari: window.activeKodeKelas }); }); alert("Siklus diakhiri!"); window.location.reload(); } catch (err) { alert("Gagal."); } }
+        window.exportRekapCSV = function(mode) { let dataArr = mode === 'arsip' ? window.dataTugasArsip.filter(t => t.semester === window.activeSemesterArsip) : window.globalTugas.filter(t => t.semester === window.activeSemester); let smt = mode === 'arsip' ? window.activeSemesterArsip : window.activeSemester; if (dataArr.length === 0) { alert("Belum ada data di semester ini."); return; } let csv = "data:text/csv;charset=utf-8,Nama Siswa,Pertemuan,Waktu Kumpul,Status,Nilai,Tautan Tugas\n"; dataArr.forEach(t => { let w = t.waktu_kumpul ? t.waktu_kumpul.toDate().toLocaleString('id-ID') : "-"; let lnk = t.link_tugas || "-"; csv += `"${t.nama}","${t.materi}","${w}","${t.status}","${t.nilai !== undefined ? t.nilai : 'Belum'}","${lnk}"\n`; }); const link = document.createElement("a"); link.href = encodeURI(csv); link.download = `Rekap_Smt_${smt}.csv`; document.body.appendChild(link); link.click(); document.body.removeChild(link); }
+        window.keluarSistem = async function() { if (confirm('Keluar dari sistem?')) { try { await signOut(auth); localStorage.clear(); sessionStorage.clear(); window.navigateTo('login.html'); } catch (e) { alert("Gagal keluar."); } } };
+
+    </script>
+</body>
+</html>

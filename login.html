@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk | Civic Domain</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root { 
+            --primary: #2563EB; 
+            --primary-hover: #1D4ED8;
+            --secondary: #0F172A; 
+            --bg-light: #F8FAFC; 
+            --surface: #FFFFFF; 
+            --text-main: #1E293B; 
+            --text-muted: #64748B; 
+            --border-color: #E2E8F0; 
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @media (min-width: 1024px) { body { cursor: url('sword.svg') 0 0, auto !important; } a, button, input, label { cursor: url('sword.svg') 0 0, pointer !important; } }
+
+        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-light); color: var(--text-main); margin: 0; padding: 0; overflow-x: hidden; }
+
+        /* Loader */
+        #global-loader { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--surface); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; }
+        .spinner-custom { width: 40px; height: 40px; border: 3px solid var(--border-color); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Split Screen Layout */
+        .auth-wrapper { display: flex; min-height: 100vh; width: 100%; }
+        
+        /* Left Brand Side */
+        .brand-side { flex: 1; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: white; display: flex; flex-direction: column; justify-content: center; padding: 4rem; position: relative; overflow: hidden; perspective: 1200px; }
+        
+        /* Ornamen Cahaya Background */
+        .brand-side::before { content: ''; position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%); top: -10%; left: -10%; border-radius: 50%; z-index: 0; pointer-events: none;}
+        .brand-side::after { content: ''; position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); bottom: -5%; right: -5%; border-radius: 50%; z-index: 0; pointer-events: none;}
+        
+        .brand-content { position: relative; z-index: 2; width: 100%; max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+        
+        
+        .logo-3d-wrapper { 
+            width: 100%; 
+            max-width: 240px; 
+            margin-bottom: 2rem;
+            transform-style: preserve-3d; 
+            transition: transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+            z-index: 10;
+        }
+        
+        .logo-img { 
+            width: 100%; 
+            height: auto; 
+            filter: drop-shadow(0px 25px 30px rgba(0,0,0,0.6)); 
+            transform: translateZ(40px); 
+        }
+
+        /* TEKS BRANDING */
+        .brand-text-area { position: relative; z-index: 5; text-align: left; }
+        .brand-logo { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -1px; display: flex; align-items: center; gap: 10px;}
+        .brand-logo span { color: #60A5FA; }
+        .brand-title { font-family: 'Playfair Display', serif; font-size: 3.2rem; font-weight: 700; line-height: 1.1; margin-bottom: 1.2rem; text-shadow: 0 4px 20px rgba(0,0,0,0.4);}
+        .brand-subtitle { font-size: 1.05rem; color: #CBD5E1; line-height: 1.6; font-weight: 400; max-width: 90%; }
+
+        /* Right Form Side */
+        .form-side { flex: 1; background: var(--surface); display: flex; align-items: center; justify-content: center; padding: 2rem; position: relative; z-index: 10;}
+        .form-container { width: 100%; max-width: 420px; animation: slideUp 0.6s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-header { text-align: center; margin-bottom: 2.5rem; }
+        .form-title { font-size: 1.75rem; font-weight: 700; color: var(--secondary); margin-bottom: 0.5rem; }
+        .form-subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* Custom Tabs */
+        .auth-tabs { display: flex; border-bottom: 2px solid var(--border-color); margin-bottom: 2rem; }
+        .auth-tab { flex: 1; text-align: center; padding: 1rem 0; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .auth-tab:hover:not(.active) { color: var(--text-main); }
+
+        /* Form Inputs */
+        .form-floating > label { color: var(--text-muted); padding-left: 1.25rem; }
+        .form-control { border-color: var(--border-color); border-radius: 12px; padding: 1rem 1.25rem; height: calc(3.5rem + 2px); font-weight: 500; color: var(--text-main); background: var(--surface); box-shadow: none !important; transition: var(--transition); }
+        .form-control:focus { border-color: var(--primary); background: #F8FAFC; }
+        
+        /* Buttons */
+        .btn-primary-custom { background: var(--primary); color: white; border: none; border-radius: 12px; padding: 0.85rem; font-weight: 600; font-size: 1rem; width: 100%; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px;}
+        .btn-primary-custom:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37,99,235,0.15); }
+        .btn-primary-custom:disabled { background: var(--text-muted); transform: none; box-shadow: none; cursor: not-allowed !important;}
+
+        /* Role Selector Custom */
+        .role-selector { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        .role-option { flex: 1; position: relative; }
+        .role-option input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+        .role-card { border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; transition: var(--transition); background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.9rem;}
+        .role-card i { font-size: 1.25rem; display: block; margin-bottom: 0.5rem; color: inherit; }
+        .role-option input:checked ~ .role-card { border-color: var(--primary); background: rgba(37, 99, 235, 0.05); color: var(--primary); }
+        
+        .auth-section { display: none; }
+        .auth-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @media (max-width: 992px) {
+            .brand-side { display: none; }
+            .form-side { padding: 1.5rem; }
+            .form-container { max-width: 100%; padding: 2rem; background: var(--surface); border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="spinner-custom"></div>
+        <div class="text-muted fw-bold small">Memuat Sistem...</div>
+    </div>
+
+    <div class="auth-wrapper">
+        <!-- BRAND SIDE (Left) with 3D Logo Interaction -->
+        <div class="brand-side d-none d-lg-flex">
+            <div class="brand-content">
+                
+                
+                <div class="logo-3d-wrapper" id="logo-3d">
+                    
+                    <img src="logo.svg" alt="Logo Civic Domain" class="logo-img" onerror="this.src='https://via.placeholder.com/300x300.png?text=Logo+Civic+Domain'">
+                </div>
+
+                
+                <div class="brand-text-area">
+                    <div class="brand-logo">Civic<span>Domain.</span></div>
+                    <h1 class="brand-title">Membentuk Generasi Melalui Edukasi.</h1>
+                    <p class="brand-subtitle">Platform manajemen pembelajaran dan gamifikasi tingkat lanjut untuk Pendidikan Kewarganegaraan. Masuk ke ruang kelas Anda sekarang.</p>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- FORM SIDE (Right) -->
+        <div class="form-side">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="brand-logo d-lg-none mb-3 text-secondary" style="font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; text-align: center;">Civic<span style="color: var(--primary);">Domain.</span></div>
+                    <h2 class="form-title" id="form-main-title">Selamat Datang</h2>
+                    <p class="form-subtitle" id="form-main-subtitle">Silakan masuk ke akun Anda.</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Masuk</div>
+                    <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Daftar Akun</div>
+                </div>
+
+                <!-- FORM LOGIN -->
+                <div id="section-login" class="auth-section active">
+                    <form id="formLogin">
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com" required>
+                            <label for="loginEmail">Alamat Email</label>
+                        </div>
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control" id="loginPassword" placeholder="Password" required>
+                            <label for="loginPassword">Kata Sandi</label>
+                        </div>
+                        <button type="submit" class="btn-primary-custom" id="btnLoginSubmit">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk ke Sistem
+                        </button>
+                    </form>
+                </div>
+
+                <!-- FORM REGISTER -->
+                <div id="section-register" class="auth-section">
+                    <form id="formRegister">
+                        <label class="form-label small fw-bold text-muted mb-2">Pilih Peran Anda:</label>
+                        <div class="role-selector">
+                            <label class="role-option">
+                                <input type="radio" name="regRole" value="siswa" checked>
+                                <div class="role-card"><i class="fa-solid fa-user-graduate"></i> Siswa</div>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="regRole" value="guru">
+                                <div class="role-card"><i class="fa-solid fa-chalkboard-user"></i> Pendidik</div>
+                            </label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="regNama" placeholder="Nama Lengkap" required>
+                            <label for="regNama">Nama Lengkap</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="regEmail" placeholder="name@example.com" required>
+                            <label for="regEmail">Alamat Email</label>
+                        </div>
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control" id="regPassword" placeholder="Password" required minlength="6">
+                            <label for="regPassword">Kata Sandi (Min. 6 Karakter)</label>
+                        </div>
+                        <button type="submit" class="btn-primary-custom" id="btnRegisterSubmit">
+                            <i class="fa-solid fa-user-plus"></i> Buat Akun Baru
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    
+    <script>
+        const logo3D = document.getElementById('logo-3d');
+
+       
+        document.addEventListener('mousemove', (e) => {
+            if (!logo3D) return;
+
+            
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+           
+            const mouseX = e.clientX - centerX;
+            const mouseY = e.clientY - centerY;
+            
+            
+            const rotateX = (mouseY / centerY) * -18; 
+            const rotateY = (mouseX / centerX) * 18;
+            
+            
+            logo3D.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            
+            if(logo3D) logo3D.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        });
+    </script>
+
+    <!-- Script UI Tabs -->
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.auth-section').forEach(e => e.classList.remove('active'));
+            
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('section-' + tab).classList.add('active');
+
+            const title = document.getElementById('form-main-title');
+            const subtitle = document.getElementById('form-main-subtitle');
+
+            if(tab === 'login') {
+                title.innerText = "Selamat Datang";
+                subtitle.innerText = "Silakan masuk ke akun Anda.";
+            } else {
+                title.innerText = "Registrasi Akses";
+                subtitle.innerText = "Lengkapi data untuk membuat akun baru.";
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- FIREBASE AUTH LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCc0dAqtgXHZeOTN0hchSR60jihBvG4dmc",
+            authDomain: "civicdomain-3ee32.firebaseapp.com",
+            projectId: "civicdomain-3ee32",
+            storageBucket: "civicdomain-3ee32.firebasestorage.app",
+            messagingSenderId: "5287045313",
+            appId: "1:5287045313:web:db62cd97aaa8e86b68cc40"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let isLoggingIn = false;
+
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('global-loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 800);
+        });
+
+        // Redirect 
+        onAuthStateChanged(auth, async (user) => {
+            if (user && !isLoggingIn) {
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                if (docSnap.exists()) {
+                    if (docSnap.data().role === 'guru') {
+                        window.location.replace('dashboard-guru.html');
+                    } else {
+                        window.location.replace('index.html');
+                    }
+                }
+            }
+        });
+
+        // --- LOGIN EMAIL/PASSWORD ---
+        document.getElementById('formLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnLoginSubmit');
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Memverifikasi...';
+            isLoggingIn = true;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+                await redirectUser(userCredential.user.uid);
+            } catch (error) {
+                alert("Login gagal. Periksa kembali email dan password Anda.");
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk ke Sistem';
+                isLoggingIn = false;
+            }
+        });
+
+        // --- REGISTER EMAIL/PASSWORD ---
+        document.getElementById('formRegister').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnRegisterSubmit');
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPassword').value;
+            const nama = document.getElementById('regNama').value;
+            const role = document.querySelector('input[name="regRole"]:checked').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Memproses...';
+            isLoggingIn = true;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
+
+                await updateProfile(user, { displayName: nama });
+
+                await setDoc(doc(db, "users", user.uid), {
+                    nama: nama,
+                    email: email,
+                    role: role,
+                    kode_kelas: null,
+                    dibuat_pada: serverTimestamp()
+                });
+
+                await redirectUser(user.uid);
+            } catch (error) {
+                let msg = "Registrasi gagal.";
+                if(error.code === 'auth/email-already-in-use') msg = "Email sudah terdaftar.";
+                alert(msg);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Buat Akun Baru';
+                isLoggingIn = false;
+            }
+        });
+
+        async function redirectUser(uid) {
+            try {
+                const userDoc = await getDoc(doc(db, "users", uid));
+                if (userDoc.exists()) {
+                    const role = userDoc.data().role;
+                    if (role === 'guru') {
+                        window.location.replace('dashboard-guru.html');
+                    } else {
+                        window.location.replace('index.html');
+                    }
+                } else {
+                    alert("Data akun tidak ditemukan.");
+                    signOut(auth);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>

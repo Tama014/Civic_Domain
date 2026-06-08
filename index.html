@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda Siswa | Civic Domain</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        const savedTheme = localStorage.getItem('civic_theme') || 'theme-kadet';
+        document.documentElement.className = savedTheme;
+        
+        if(localStorage.getItem('civic_student_dark') === 'true' && savedTheme !== 'theme-tokoh') {
+            document.documentElement.classList.add('dark-mode');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedXP = localStorage.getItem('civic_xp') || '0';
+            const savedRank = localStorage.getItem('civic_rank') || 'Memuat...';
+            const cachedKelas = sessionStorage.getItem('civic_kelas_aktif') || 'Memuat...';
+            
+            if(document.getElementById('badge-level-ui')) document.getElementById('badge-level-ui').innerHTML = `<i class="fa-solid fa-medal text-warning"></i> Pangkat: ${savedRank}`;
+            if(document.getElementById('profil-xp-display')) document.getElementById('profil-xp-display').innerText = `${savedXP} XP`;
+            if(document.getElementById('bento-xp-display')) document.getElementById('bento-xp-display').innerText = `${savedXP} XP`;
+            if(document.getElementById('profil-level-display')) document.getElementById('profil-level-display').innerText = savedRank;
+            if(document.getElementById('display-nama-kelas-hero')) document.getElementById('display-nama-kelas-hero').innerText = cachedKelas;
+        });
+    </script>
+
+    <style>
+        
+        @media (min-width: 1024px) {
+            body { cursor: url('sword.svg') 0 0, auto !important; }
+            a, button, select, input, .bento-item, .nav-link, .user-nav-btn { cursor: url('sword.svg') 0 0, pointer !important; }
+        }
+
+        
+        #global-loader {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-light); z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        #global-loader .loader-content { text-align: center; }
+        #global-loader i { font-size: 3rem; color: var(--primary); margin-bottom: 15px; }
+        #global-loader h3 { font-family: 'Playfair Display', serif; color: var(--secondary); font-weight: 700; margin-bottom: 5px; }
+        #global-loader p { color: var(--text-muted); font-weight: 500; margin-bottom: 0; }
+
+        /* --- TEMA 1: KADET SIPIL (DEFAULT) --- */
+        :root {
+            --primary: #E63946; --secondary: #1D3557; --accent: #457B9D; 
+            --bg-light: #F8F9FA; --surface: #FFFFFF; --text-main: #2B2D42; --text-muted: #6C757D;
+            --border-radius: 24px; --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- TEMA 2: PATRIOT AKTIF --- */
+        html.theme-patriot body { --primary: #0284C7; --secondary: #0F172A; --accent: #38BDF8; --bg-light: #F0F9FF; --surface: rgba(255,255,255,0.8); }
+        html.theme-patriot .navbar { background: rgba(255, 255, 255, 0.7) !important; backdrop-filter: blur(25px); }
+        html.theme-patriot .bg-glow { background: radial-gradient(circle, rgba(2,132,199,0.1) 0%, transparent 70%); }
+        html.theme-patriot .bento-item, html.theme-patriot .hero-glass-card { border-color: rgba(2,132,199,0.2); backdrop-filter: blur(10px); }
+        html.theme-patriot .marquee-content { color: rgba(15, 23, 42, 0.05); }
+        html.theme-patriot .marquee-content:nth-child(even) { color: rgba(2, 132, 199, 0.05); }
+
+        /* --- FITUR MODE GELAP (KADET & PATRIOT) --- */
+        html.dark-mode:not(.theme-tokoh) body {
+            --bg-light: #0F172A; --surface: #1E293B; --text-main: #F8FAFC; --text-muted: #94A3B8; --secondary: #F8FAFC;
+        }
+        html.dark-mode:not(.theme-tokoh) .navbar { background: rgba(15, 23, 42, 0.9) !important; border-bottom-color: #334155; }
+        html.dark-mode:not(.theme-tokoh) .navbar-brand, html.dark-mode:not(.theme-tokoh) .nav-link, html.dark-mode:not(.theme-tokoh) .hero-title { color: #F8FAFC !important; }
+        html.dark-mode:not(.theme-tokoh) .bento-item, html.dark-mode:not(.theme-tokoh) .hero-glass-card { background: #1E293B; border-color: #334155; }
+        html.dark-mode:not(.theme-tokoh) .bento-item:hover, html.dark-mode:not(.theme-tokoh) .hero-glass-card:hover { border-color: var(--primary); }
+        html.dark-mode:not(.theme-tokoh) .bento-wide-btn { background: #0F172A; border-color: #334155; color: #F8FAFC; }
+        html.dark-mode:not(.theme-tokoh) .bg-light { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; }
+        html.dark-mode:not(.theme-tokoh) .modal-content { background: #0F172A; color: #F8FAFC; border-color: #334155; }
+        html.dark-mode:not(.theme-tokoh) .modal-header .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        html.dark-mode:not(.theme-tokoh) .mobile-bottom-nav { background: rgba(15, 23, 42, 0.95); border-color: #334155; }
+        html.dark-mode:not(.theme-tokoh) input { background: #1E293B; color: white; border-color: #475569; }
+        html.dark-mode:not(.theme-tokoh) #global-loader { background: #0F172A; }
+        html.dark-mode:not(.theme-tokoh) #global-loader h3 { color: #F8FAFC; }
+
+        /* --- TEMA 3: TOKOH BANGSA (LUXURY) --- */
+        html.theme-tokoh body { --primary: #F59E0B; --secondary: #F8FAFC; --accent: #D97706; --bg-light: #0F172A; --surface: #1E293B; --text-main: #F8FAFC; --text-muted: #94A3B8; }
+        html.theme-tokoh .navbar { background: rgba(15, 23, 42, 0.9) !important; border-bottom: 1px solid rgba(245,158,11,0.2); }
+        html.theme-tokoh .navbar-brand { color: #F8FAFC !important; }
+        html.theme-tokoh .nav-link { color: #CBD5E1 !important; }
+        html.theme-tokoh .nav-link.active { color: #F59E0B !important; font-weight: 800; background: rgba(245,158,11,0.15) !important; }
+        html.theme-tokoh .bg-glow { background: radial-gradient(circle, rgba(245,158,11,0.15) 0%, transparent 70%); }
+        html.theme-tokoh .hero-title { text-shadow: 0 0 20px rgba(245,158,11,0.3); }
+        html.theme-tokoh .bento-item, html.theme-tokoh .hero-glass-card { border-color: rgba(245,158,11,0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.5); background: #1E293B;}
+        html.theme-tokoh .bento-item:hover, html.theme-tokoh .hero-glass-card:hover { border-color: #F59E0B; }
+        html.theme-tokoh .bento-large { background: linear-gradient(135deg, #1E293B, #0F172A); border: 1px solid rgba(245,158,11,0.3);}
+        html.theme-tokoh .bento-wide-btn { background: #020617; border-color: rgba(245,158,11,0.3); color: #F8FAFC; }
+        html.theme-tokoh .bento-wide-btn:hover { background: #F59E0B; color: #020617; }
+        html.theme-tokoh .marquee-content { color: rgba(248, 250, 252, 0.03); }
+        html.theme-tokoh .marquee-content:nth-child(even) { color: rgba(245, 158, 11, 0.03); }
+        html.theme-tokoh .mobile-bottom-nav { background: rgba(15, 23, 42, 0.95); border-color: rgba(245,158,11,0.2); }
+        html.theme-tokoh .modal-content { background: #0F172A; color: #F8FAFC; border: 1px solid rgba(245,158,11,0.4); }
+        html.theme-tokoh .modal-header h5 { color: #F59E0B !important; }
+        html.theme-tokoh .modal-header .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        html.theme-tokoh .bg-light { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important;}
+        html.theme-tokoh input { background: #334155; color: white; border-color: #475569; }
+        html.theme-tokoh .text-muted,
+        html.theme-tokoh .text-secondary,
+        html.theme-tokoh .opacity-75,
+        html.theme-tokoh [style*="color: var(--secondary)"],
+        html.theme-tokoh [style*="color: var(--text-main)"] { color: #E2E8F0 !important; }
+        html.theme-tokoh .text-dark,
+        html.theme-tokoh .dropdown-item,
+        html.theme-tokoh .modal-body { color: #F8FAFC !important; }
+        html.theme-tokoh .text-primary { color: #F59E0B !important; }
+        html.theme-tokoh .dropdown-menu { background: #0F172A !important; border: 1px solid rgba(245,158,11,0.25) !important; }
+        html.theme-tokoh .dropdown-item:hover { background: rgba(245,158,11,0.12) !important; color: #F59E0B !important; }
+        html.theme-tokoh #global-loader { background: #0F172A; }
+        html.theme-tokoh #global-loader h3 { color: #F59E0B; }
+
+        html, body { background-color: var(--bg-light); color: var(--text-main); overflow-x: hidden !important; max-width: 100%; margin: 0; padding: 0; position: relative; transition: background-color 0.4s, color 0.4s; scroll-behavior: smooth;}
+
+        /* MARQUEE 3D EFFECT */
+        .marquee-container { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; transform: perspective(500px) rotateX(20deg) scale(1.5); }
+        .marquee-content { display: flex; white-space: nowrap; animation: marquee 40s linear infinite; font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; color: rgba(29, 53, 87, 0.03); font-family: 'Playfair Display', serif; transition: color 0.4s;}
+        .marquee-content:nth-child(even) { animation-direction: reverse; color: rgba(230, 57, 70, 0.03); }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .bg-glow { position: absolute; width: clamp(300px, 50vw, 600px); height: clamp(300px, 50vw, 600px); background: radial-gradient(circle, rgba(230,57,70,0.08) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; top: -10%; right: -10%; z-index: -1; animation: floatGlow 10s ease-in-out infinite alternate; pointer-events: none;}
+        @keyframes floatGlow { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-50px, 50px) scale(1.1); } }
+
+        /* NAVBAR */
+        .navbar { background: rgba(255, 255, 255, 0.8) !important; backdrop-filter: blur(20px); border-bottom: 1px solid rgba(128,128,128,0.1); padding: clamp(0.5rem, 1.5vw, 1rem) 0; transition: background-color 0.4s, border-color 0.4s; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 2vw, 1.8rem); color: var(--secondary) !important; font-weight: 700;}
+        .navbar-brand span { color: var(--primary); }
+        .nav-link { font-weight: 600; color: var(--text-main) !important; margin: 0 5px; position: relative; transition: var(--transition); padding: 8px clamp(15px, 2vw, 20px) !important; font-size: 0.95rem;}
+        .nav-link.active { background: var(--primary); color: white !important; border-radius: 20px; box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4); transform: translateY(-2px); }
+        .nav-link:not(.active):hover { color: var(--primary) !important; }
+        
+        .user-nav-btn { display: flex; align-items: center; gap: 10px; background: transparent; padding: 5px 15px 5px 5px; border-radius: 50px; border: 1px solid var(--border-color, #E2E8F0); transition: var(--transition); }
+        .user-nav-btn:hover { border-color: var(--primary); }
+        .user-nav-avatar { width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;}
+        .user-nav-name { font-weight: 600; color: var(--text-main); font-size: 0.9rem; }
+
+        /* HERO SECTION */
+        .hero { min-height: clamp(80vh, 600px, 90vh); display: flex; align-items: center; position: relative; padding-top: 80px; padding-bottom: 40px;}
+        .hero-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(128, 128, 128, 0.1); color: var(--primary); padding: 8px 20px; border-radius: 50px; font-weight: 700; font-size: clamp(0.85rem, 1.5vw, 0.95rem); margin-bottom: clamp(20px, 3vw, 30px); border: 1px solid var(--primary);}
+        .hero-title { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 25px; color: var(--secondary); letter-spacing: -1px; transition: color 0.4s;}
+        .hero-title span { color: var(--primary); position: relative; }
+        .hero-desc { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--text-muted); margin-bottom: clamp(30px, 4vw, 40px); line-height: 1.6; max-width: 600px; }
+        
+        .btn-modern { background: var(--primary); color: white; padding: clamp(12px, 2vw, 16px) clamp(25px, 4vw, 40px); border-radius: 50px; font-weight: 600; font-size: clamp(0.95rem, 1.5vw, 1.1rem); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: var(--transition); box-shadow: 0 15px 30px rgba(0,0,0, 0.2); border: 2px solid var(--primary); }
+        .btn-modern:hover { background: transparent; color: var(--primary); transform: translateY(-3px); box-shadow: none; }
+        
+        .hero-glass-card { background: var(--surface); padding: clamp(20px, 3vw, 30px); border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; text-align: center; border: 1px solid rgba(128,128,128,0.2); transform: perspective(1000px) rotateY(-5deg); transition: var(--transition); width: 100%; max-width: 350px; margin: 0 auto;}
+        .hero-glass-card:hover { transform: perspective(1000px) rotateY(0deg) translateY(-10px); box-shadow: 0 30px 50px rgba(0,0,0,0.1);}
+
+        /* BENTO GRID */
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(220px, auto); gap: clamp(15px, 2vw, 24px); padding: clamp(30px, 5vw, 60px) 0;}
+        .bento-item { background: var(--surface); border-radius: var(--border-radius); padding: clamp(20px, 3vw, 30px); box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(128,128,128,0.1); transition: var(--transition); overflow: hidden; position: relative; transform-style: preserve-3d; display: flex; text-decoration: none; color: inherit; height: 100%;}
+        .bento-item:hover { transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateY(-10px); box-shadow: 0 25px 40px rgba(0,0,0,0.1); border-color: var(--primary); color: inherit; z-index: 10;}
+        
+        .bento-large { grid-column: span 2; background: linear-gradient(135deg, var(--secondary), var(--accent)); color: white; align-items: center; justify-content: space-between; flex-direction: row;}
+        .bento-large-content { flex: 1; transform: translateZ(30px); }
+        .bento-large h3 { color: white; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin-bottom: 10px; }
+        .bento-large p { color: rgba(255,255,255,0.8); font-size: clamp(0.9rem, 1.5vw, 1.1rem); margin-bottom: 0; max-width: 90%; }
+        .bento-large-icon { font-size: clamp(4rem, 8vw, 6rem); color: rgba(255,255,255,0.15); transform: translateZ(50px) rotate(-15deg); transition: var(--transition); flex-shrink: 0;}
+        .bento-large:hover .bento-large-icon { color: var(--primary); transform: translateZ(80px) rotate(0deg) scale(1.1); text-shadow: 0 20px 30px rgba(0,0,0,0.3);}
+
+        .bento-square { grid-column: span 1; flex-direction: column; justify-content: space-between; }
+        .bento-icon { width: clamp(45px, 5vw, 55px); height: clamp(45px, 5vw, 55px); border-radius: 14px; background: rgba(128,128,128,0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: var(--transition); transform: translateZ(20px);}
+        .bento-square:hover .bento-icon { background: var(--primary); color: white; transform: scale(1.1) rotate(10deg) translateZ(40px); }
+        .bento-square h3 { font-size: clamp(1.2rem, 2vw, 1.4rem); font-weight: 700; color: var(--secondary); margin-bottom: 5px; }
+        .bento-square h1 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; transform: translateZ(30px);}
+        
+        .bento-wide { grid-column: span 3; align-items: center; justify-content: space-between; flex-direction: row; min-height: 140px;}
+        .bento-wide .bento-icon { background: rgba(255, 183, 3, 0.1); color: #FFB703; font-size: 1.8rem; margin-bottom: 0; margin-right: 20px; flex-shrink:0;}
+        .bento-wide-left { display: flex; align-items: center; transform: translateZ(30px);}
+        .bento-wide h3 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 800; color: var(--secondary); margin-bottom: 5px; }
+        .bento-wide-btn { background: var(--bg-light); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px 25px; border-radius: 50px; font-weight: 700; transform: translateZ(20px); transition: 0.3s; white-space: nowrap;}
+        .bento-wide:hover .bento-wide-btn { background: #FFB703; color: #1D3557; border-color: #FFB703;}
+        
+        /* SCROLL REVEAL */
+        .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* RESPONSIVE */
+        .mobile-bottom-nav { display: none; }
+
+        @media (max-width: 992px) { 
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .bento-large { grid-column: span 2; }
+            .bento-wide { grid-column: span 2; }
+            .bento-square { grid-column: span 2; flex-direction: row; align-items: center;} 
+            .bento-square h1 { margin-bottom: 0; }
+        }
+
+        @media (max-width: 768px) { 
+            .navbar-collapse { display: none !important; }
+            body { padding-bottom: 90px; }
+            .hero { text-align: center; padding-top: 100px; min-height: auto;}
+            .hero-desc { margin: 0 auto 30px; }
+            .bento-grid { grid-template-columns: 1fr; }
+            .bento-large, .bento-wide, .bento-square { grid-column: span 1; flex-direction: column; text-align: center; gap: 20px;}
+            .bento-large-icon { display: none; }
+            .bento-wide .bento-icon { margin: 0 auto 15px; }
+            .bento-wide-left { flex-direction: column; }
+            .bento-wide-btn { width: 100%; }
+
+            .mobile-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); z-index: 1050; justify-content: space-around; padding: 12px 10px; border-top: 1px solid rgba(0,0,0,0.1); border-radius: 25px 25px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,0.05); transition: background-color 0.4s, border-color 0.4s;}
+            .mobile-nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; color: var(--text-muted); text-decoration: none; font-weight: 600; gap: 4px; transition: 0.3s;}
+            .mobile-nav-item i { font-size: 1.3rem; padding: 8px 20px; border-radius: 50px; transition: 0.3s;}
+            .mobile-nav-item.active { color: var(--primary); }
+            .mobile-nav-item.active i { background: rgba(230, 57, 70, 0.1); }
+        }
+
+
+        .astra-fab {
+            position: fixed; bottom: clamp(20px, 4vw, 30px); right: clamp(20px, 4vw, 30px);
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: white; border: none; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+            font-size: 1.8rem; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 100000; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .astra-fab:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px rgba(37, 99, 235, 0.6); }
+        .astra-fab.active { transform: scale(0); opacity: 0; pointer-events: none; }
+
+        .astra-panel {
+            position: fixed; bottom: clamp(20px, 4vw, 30px); right: clamp(20px, 4vw, 30px);
+            width: 350px; max-width: calc(100vw - 40px); background: var(--surface);
+            border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border: 1px solid var(--border-color); display: flex; flex-direction: column;
+            z-index: 100001; overflow: hidden; transform-origin: bottom right;
+            transform: scale(0); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .astra-panel.active { transform: scale(1); opacity: 1; pointer-events: auto; }
+
+        .astra-header { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .astra-header h5 { margin: 0; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;}
+        
+        .astra-body { height: 300px; padding: 15px; overflow-y: auto; background: var(--bg-light); display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth;}
+        .astra-bubble { max-width: 85%; padding: 10px 15px; border-radius: 15px; font-size: 0.9rem; line-height: 1.4; word-wrap: break-word;}
+        .astra-bot { background: var(--surface); border: 1px solid var(--border-color); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .astra-user { background: #2563EB; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .astra-footer { padding: 15px; background: var(--surface); border-top: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; }
+        
+        
+        .astra-btn-mic { background: #EFF6FF; color: #2563EB; border: 1px solid rgba(37,99,235,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .astra-btn-mic:hover { background: #2563EB; color: white; }
+        .astra-btn-mic.recording { background: #DC2626; color: white; border-color: #DC2626; animation: pulseMic 1.5s infinite; }
+        @keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } }
+
+        .astra-input { flex: 1; border: 1px solid var(--border-color); border-radius: 20px; padding: 8px 15px; background: var(--bg-light); color: var(--text-main); outline: none; font-family: inherit; }
+        .astra-btn-send { background: #2563EB; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .astra-btn-send:hover { background: #1D4ED8; transform: translateX(2px);}
+        
+        html.dark-mode .astra-panel { background: #1E293B; border-color: #334155; }
+        html.dark-mode .astra-body { background: #0F172A; }
+        html.dark-mode .astra-bot { background: #1E293B; border-color: #334155; color: #F8FAFC; }
+        html.dark-mode .astra-footer { background: #1E293B; border-color: #334155; }
+        html.dark-mode .astra-input { background: #0F172A; border-color: #334155; color: #F8FAFC; }
+    </style>
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="loader-content">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <h3>Menyinkronkan Data...</h3>
+            <p>Menganalisis Pangkat & XP Anda</p>
+        </div>
+    </div>
+    
+    <div class="marquee-container">
+        <div class="marquee-content">CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN • CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN •</div>
+        <div class="marquee-content">CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN • CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN •</div>
+        <div class="marquee-content">CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN • CIVIC DOMAIN • KELAS MASA DEPAN • GAMIFIKASI PENDIDIKAN •</div>
+    </div>
+
+    <div class="bg-glow"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">Civic<span>Domain.</span></a>
+            <div class="collapse navbar-collapse d-none d-md-flex">
+                <ul class="navbar-nav mx-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="#">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="window.location.href='materi.html'">Materi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="window.location.href='tugas.html'">Tugas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="window.location.href='evaluasi.html'">Evaluasi</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item dropdown" id="user-auth-block">
+                        <span class="text-muted small"><i class="fa-solid fa-spinner fa-spin"></i> Memuat...</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="mobile-bottom-nav d-md-none">
+        <a href="#" class="mobile-nav-item active"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+        <a href="#" onclick="window.location.href='materi.html'" class="mobile-nav-item"><i class="fa-solid fa-book"></i><span>Materi</span></a>
+        <a href="#" onclick="window.location.href='tugas.html'" class="mobile-nav-item"><i class="fa-solid fa-file-pen"></i><span>Tugas</span></a>
+        <a href="#" onclick="window.location.href='evaluasi.html'" class="mobile-nav-item"><i class="fa-solid fa-stopwatch"></i><span>Evaluasi</span></a>
+        <a href="#" class="mobile-nav-item text-primary" data-bs-toggle="modal" data-bs-target="#profilSiswaModal"><i class="fa-solid fa-user"></i><span>Profil</span></a>
+    </div>
+
+    <section class="hero reveal">
+        <div class="container">
+            <div class="row align-items-center gy-5">
+                <div class="col-lg-7 order-2 order-lg-1">
+                    <div class="hero-badge" id="badge-level-ui">
+                        <i class="fa-solid fa-medal"></i> Pangkat: Memuat...
+                    </div>
+                    <h1 class="hero-title">Revolusi Belajar <span>Kewarganegaraan.</span></h1>
+                    <p class="hero-desc">Selesaikan tugas, aktif berdiskusi, dan kumpulkan XP untuk berevolusi menjadi Tokoh Bangsa. Tampilan Anda akan menyesuaikan dengan tingkat dedikasi Anda!</p>
+                    <a href="#" onclick="window.location.href='tugas.html'" class="btn-modern">
+                        Buka Ruang Tugas <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="col-lg-5 order-1 order-lg-2">
+                    <div class="hero-glass-card">
+                        <div style="background: rgba(230,57,70,0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                            <i class="fa-solid fa-graduation-cap fs-1 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold opacity-75 mb-1" style="color: var(--secondary);">Kelas Aktif Saat Ini</h5>
+                        <h2 class="fw-bold text-primary mb-0" id="display-nama-kelas-hero">Memuat...</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5 reveal">
+        <div class="bento-grid">
+            
+            <a href="#" onclick="window.location.href='tugas.html'" class="bento-item bento-large">
+                <div class="bento-large-content">
+                    <div class="badge bg-light text-dark mb-3 px-3 py-2 fw-bold shadow-sm" style="border-radius: 8px;"><i class="fa-solid fa-bolt text-warning"></i> Lanjutkan Misi</div>
+                    <h3>Ruang Penugasan</h3>
+                    <p>Lihat modul terbaru, kerjakan tugas, dan ramaikan forum diskusi kelasmu.</p>
+                </div>
+                <i class="fa-solid fa-rocket bento-large-icon"></i>
+            </a>
+            
+            <div class="bento-item bento-square" data-bs-toggle="modal" data-bs-target="#profilSiswaModal" style="cursor:pointer;">
+                <div>
+                    <div class="bento-icon"><i class="fa-solid fa-star"></i></div>
+                    <h3>Progress XP</h3>
+                    <p class="text-muted small lh-sm">Kumpulkan lebih banyak untuk evolusi tema berikutnya!</p>
+                </div>
+                <h1 class="fw-bold text-success mb-0" id="bento-xp-display">0 XP</h1>
+            </div>
+            
+            <a href="#" onclick="window.location.href='evaluasi.html'" class="bento-item bento-wide">
+                <div class="bento-wide-left">
+                    <div class="bento-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div>
+                        <h3 class="mb-1">Evaluasi Kompetensi</h3>
+                        <p class="text-muted small mb-0">Uji pemahamanmu dan dapatkan XP bonus dari nilai kuis.</p>
+                    </div>
+                </div>
+                <div class="bento-wide-btn">Mulai Kuis <i class="fa-solid fa-arrow-right ms-1"></i></div>
+            </a>
+
+        </div>
+    </section>
+
+    <div class="modal fade" id="joinKelasModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4">
+                <div class="modal-body" id="modal-join-body">
+                    <div style="width: 80px; height: 80px; background: rgba(230,57,70,0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 20px;" id="icon-join-modal">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                    <h3 class="fw-bold" style="color: var(--secondary);" id="title-join-modal">Gabung Kelas</h3>
+                    <p class="text-muted mb-4" id="desc-join-modal">Anda belum bergabung dengan kelas manapun. Masukkan kode dari Pendidik Anda.</p>
+                    
+                    <form id="formJoinKelas">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control text-center fw-bold fs-5" id="inputKodeKelas" placeholder="PPKN-XXXXX" required style="text-transform: uppercase; letter-spacing: 2px;">
+                            <label for="inputKodeKelas">Kode Kelas (Cth: PPKN-XXXXX)</label>
+                        </div>
+                        <button type="submit" class="btn w-100 py-3 rounded-pill fw-bold text-white" id="btn-submit-join" style="background: var(--primary);">
+                            Gabung Sekarang
+                        </button>
+                    </form>
+                    <a href="#" class="d-block mt-3 text-danger small text-decoration-none" onclick="window.keluarSistem()">Batal & Keluar Akun</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="profilSiswaModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg p-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold" style="color: var(--secondary);">Profil Pengguna</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="user-nav-avatar mx-auto mb-2 shadow-sm" id="modal-siswa-initial" style="width: 80px; height: 80px; font-size: 2.5rem;">?</div>
+                    <h4 class="fw-bold mt-3 text-success" id="profil-xp-display-modal">0 XP</h4>
+                    <p class="badge bg-primary px-3 py-2" id="profil-level-display">Kadet Sipil</p>
+                    <hr class="my-4" style="border-color: var(--border-color);">
+                    <form id="formUpdateProfilSiswa">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="editSiswaNama" required>
+                            <label>Nama Lengkap</label>
+                        </div>
+                        <button type="submit" class="btn w-100 py-3 rounded-pill fw-bold text-white mb-2" style="background: var(--primary);">Simpan Perubahan</button>
+                        <button type="button" class="btn w-100 py-3 rounded-pill fw-bold text-danger btn-light" onclick="window.keluarSistem()">Keluar (Logout)</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="astra-fab" id="astra-fab-btn" onclick="toggleAstra()">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <div class="astra-panel" id="astra-chat-panel">
+        <div class="astra-header">
+            <h5><i class="fa-solid fa-bolt text-warning"></i> Astra AI</h5>
+            <button type="button" class="btn-close btn-close-white" style="font-size: 0.8rem;" onclick="toggleAstra()"></button>
+        </div>
+        <div class="astra-body" id="astra-chat-box">
+            <div class="astra-bubble astra-bot shadow-sm">
+                Halo Bosku! Gue Astra, AI asisten di Civic Domain yang di-develop oleh Tama. Coba klik icon Mic dan bilang "Buka tugas" atau "Siapa kamu?"!
+            </div>
+        </div>
+        <div class="astra-footer">
+            <button class="astra-btn-mic" id="btn-astra-mic" title="Bicara dengan Astra"><i class="fa-solid fa-microphone"></i></button>
+            <input type="text" class="astra-input" id="input-astra-text" placeholder="Ketik pesan...">
+            <button class="astra-btn-send" id="btn-astra-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+
+    <script src="astra-brain.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCc0dAqtgXHZeOTN0hchSR60jihBvG4dmc",
+            authDomain: "civicdomain-3ee32.firebaseapp.com",
+            projectId: "civicdomain-3ee32",
+            storageBucket: "civicdomain-3ee32.firebasestorage.app",
+            messagingSenderId: "5287045313",
+            appId: "1:5287045313:web:db62cd97aaa8e86b68cc40"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let profilSiswaModal;
+        let joinKelasModal;
+        let currentUserData = null;
+
+        function triggerReveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 50) reveals[i].classList.add("active");
+            }
+        }
+        window.addEventListener("scroll", triggerReveal);
+        setTimeout(triggerReveal, 100);
+
+        function hideGlobalLoader() {
+            const loader = document.getElementById('global-loader');
+            if(loader && loader.style.display !== 'none') {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }
+        }
+
+        setTimeout(hideGlobalLoader, 8000);
+
+        
+        window.toggleStudentTheme = function() {
+            if(document.documentElement.classList.contains('theme-tokoh')) {
+                alert("Sebagai Tokoh Bangsa, Anda telah membuka tema Eksklusif Mega Luxury. Mode terang tidak tersedia untuk level ini.");
+                return;
+            }
+
+            const html = document.documentElement;
+            html.classList.toggle('dark-mode');
+            const isDark = html.classList.contains('dark-mode');
+            localStorage.setItem('civic_student_dark', isDark ? 'true' : 'false');
+            
+            const btnText = document.getElementById('theme-toggle-text');
+            const btnIcon = document.getElementById('theme-toggle-icon');
+            if(btnText) btnText.innerText = isDark ? "Mode Terang" : "Mode Gelap";
+            if(btnIcon) btnIcon.className = isDark ? "fa-solid fa-sun me-2" : "fa-solid fa-moon me-2";
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const userDocSnap = await getDoc(doc(db, "users", user.uid));
+                if (!userDocSnap.exists()) {
+                    await signOut(auth);
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                currentUserData = userDocSnap.data();
+
+                if (currentUserData.role === 'guru') {
+                    window.location.href = 'dashboard-guru.html';
+                    return;
+                }
+
+                sessionStorage.setItem('civic_role', currentUserData.role);
+                sessionStorage.setItem('civic_kelas_aktif', currentUserData.kode_kelas || '');
+                const displayName = user.displayName || currentUserData.nama || 'Siswa';
+                localStorage.setItem('civic_name', displayName);
+
+                profilSiswaModal = new bootstrap.Modal(document.getElementById('profilSiswaModal'));
+                joinKelasModal = new bootstrap.Modal(document.getElementById('joinKelasModal'));
+
+                updateNavbarAndModal(displayName);
+                
+                let isDark = document.documentElement.classList.contains('dark-mode');
+
+                document.getElementById('user-auth-block').innerHTML = `
+                    <a class="nav-link dropdown-toggle user-nav-btn" href="#" role="button" data-bs-toggle="dropdown">
+                        <div class="user-nav-avatar" id="nav-initial-display">${displayName.charAt(0).toUpperCase()}</div>
+                        <span class="user-nav-name" id="nav-name-display">${displayName.split(' ')[0]}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-4 p-2 mt-2" style="background: var(--surface);">
+                        <li><a class="dropdown-item rounded p-2 mb-1" href="#" data-bs-toggle="modal" data-bs-target="#profilSiswaModal" style="color: var(--text-main);"><i class="fa-solid fa-user-pen me-2"></i>Profil</a></li>
+                        <li><a class="dropdown-item rounded p-2 mb-1" href="#" onclick="window.toggleStudentTheme()" style="color: var(--text-main);">
+                            <i id="theme-toggle-icon" class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'} me-2"></i> 
+                            <span id="theme-toggle-text">${isDark ? 'Mode Terang' : 'Mode Gelap'}</span>
+                        </a></li>
+                        <li><hr class="dropdown-divider" style="border-color: var(--border-color);"></li>
+                        <li><a class="dropdown-item text-danger fw-bold" href="#" onclick="window.keluarSistem()"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Keluar</a></li>
+                    </ul>
+                `;
+
+               if (!currentUserData.kode_kelas) {
+                    document.getElementById('display-nama-kelas-hero').innerHTML = `
+                        <span class="text-danger fw-bold d-block mb-2" style="font-size: 1.2rem;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Belum Gabung
+                        </span>
+                        <button class="btn btn-sm btn-primary rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#joinKelasModal">
+                            <i class="fa-solid fa-key me-1"></i> Masukkan Kode
+                        </button>
+                    `;
+                    
+                    if (currentUserData.lulus_dari) {
+                        document.getElementById('icon-join-modal').innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
+                        document.getElementById('icon-join-modal').style.color = '#D97706';
+                        document.getElementById('icon-join-modal').style.background = '#FEF3C7';
+                        document.getElementById('title-join-modal').innerText = 'Selamat Naik Kelas!';
+                        document.getElementById('desc-join-modal').innerHTML = 'Anda telah menyelesaikan siklus ajaran sebelumnya.<br><b>Masukkan Kode Kelas Baru</b> untuk melanjutkan perjalanan Anda.';
+                        document.getElementById('btn-submit-join').style.background = '#D97706';
+                    }
+                    resetEvolusiUI();
+                    hideGlobalLoader();
+                    joinKelasModal.show();
+                } else {
+                    const kelasSnap = await getDoc(doc(db, "kelas", currentUserData.kode_kelas));
+                    if(kelasSnap.exists()) {
+                        document.getElementById('display-nama-kelas-hero').innerText = kelasSnap.data().nama_kelas;
+                    } else {
+                        document.getElementById('display-nama-kelas-hero').innerHTML = '<span class="text-warning text-decoration-line-through">Kelas Berakhir</span>';
+                    }
+                    await hitungXPDanEvolusiTema(user.uid, currentUserData.kode_kelas);
+                }
+
+            } catch (err) {
+                console.error("Error AuthState:", err);
+                hideGlobalLoader();
+            }
+        });
+
+        function resetEvolusiUI() {
+            document.documentElement.className = 'theme-kadet';
+            localStorage.setItem('civic_theme', 'theme-kadet');
+            localStorage.setItem('civic_xp', '0');
+            localStorage.setItem('civic_rank', 'Kadet Sipil');
+
+            document.getElementById('badge-level-ui').innerHTML = `<i class="fa-solid fa-medal"></i> Pangkat: Kadet Sipil (0 XP)`;
+            document.getElementById('profil-xp-display').innerText = `0 XP`;
+            document.getElementById('profil-xp-display-modal').innerText = `0 XP`;
+            document.getElementById('bento-xp-display').innerText = `0 XP`;
+            document.getElementById('profil-level-display').innerText = "Kadet Sipil";
+        }
+
+        async function hitungXPDanEvolusiTema(uid, kodeKelas) {
+            let totalXP = parseInt(currentUserData.xp_manual || 0);
+            let pangkatManual = currentUserData.pangkat_manual || "";
+
+            try {
+                const [snapP, snapE] = await Promise.all([
+                    getDocs(query(collection(db, "pertemuan"), where("kode_kelas", "==", kodeKelas))),
+                    getDocs(query(collection(db, "evaluasi"), where("kode_kelas", "==", kodeKelas)))
+                ]);
+                
+                let validIds = new Set();
+                snapP.forEach(d => validIds.add(d.id));
+                snapE.forEach(d => validIds.add(d.id));
+
+                const qTugas = query(collection(db, "tugas_masuk"), where("uid", "==", uid), where("kode_kelas", "==", kodeKelas));
+                const snapTugas = await getDocs(qTugas);
+                let tugasDikumpul = []; 
+                
+                snapTugas.forEach(doc => { 
+                    const data = doc.data(); 
+                    if (validIds.has(data.pertemuan_id)) {
+                        tugasDikumpul.push(data); 
+                        if(data.nilai) totalXP += parseInt(data.nilai); 
+                    }
+                });
+
+                const qDiskusi = query(collection(db, "forum_diskusi"), where("uid", "==", uid), where("kode_kelas", "==", kodeKelas));
+                const snapDiskusi = await getDocs(qDiskusi);
+                let forumDiikuti = new Set(); 
+                
+                snapDiskusi.forEach(doc => { 
+                    const data = doc.data();
+                    if (validIds.has(data.pertemuan_id)) {
+                        forumDiikuti.add(data.pertemuan_id); 
+                    }
+                });
+
+                tugasDikumpul.forEach(t => { 
+                    if(forumDiikuti.has(t.pertemuan_id)) totalXP += 333; 
+                });
+
+                let gelar = "Kadet Sipil";
+                let themeClass = "theme-kadet";
+
+                if(totalXP >= 8000) { themeClass = 'theme-tokoh'; gelar = "Tokoh Bangsa"; } 
+                else if(totalXP >= 3000) { themeClass = 'theme-patriot'; gelar = "Patriot Aktif"; } 
+                
+                if (pangkatManual !== "") {
+                    gelar = pangkatManual;
+                    if (gelar === "Tokoh Bangsa") themeClass = 'theme-tokoh';
+                    else if (gelar === "Patriot Aktif") themeClass = 'theme-patriot';
+                    else themeClass = 'theme-kadet';
+                }
+
+                document.documentElement.className = themeClass;
+                
+                if(themeClass === 'theme-tokoh') {
+                    document.documentElement.classList.remove('dark-mode');
+                } else if (localStorage.getItem('civic_student_dark') === 'true') {
+                    document.documentElement.classList.add('dark-mode');
+                }
+
+                localStorage.setItem('civic_theme', themeClass);
+                localStorage.setItem('civic_xp', totalXP);
+                localStorage.setItem('civic_rank', gelar);
+
+                if(document.getElementById('badge-level-ui')) document.getElementById('badge-level-ui').innerHTML = `<i class="fa-solid fa-medal text-warning"></i> Pangkat: ${gelar}`;
+                if(document.getElementById('profil-xp-display')) document.getElementById('profil-xp-display').innerText = `${totalXP} XP`;
+                if(document.getElementById('profil-xp-display-modal')) document.getElementById('profil-xp-display-modal').innerText = `${totalXP} XP`;
+                if(document.getElementById('bento-xp-display')) document.getElementById('bento-xp-display').innerText = `${totalXP} XP`;
+                if(document.getElementById('profil-level-display')) document.getElementById('profil-level-display').innerText = gelar;
+
+            } catch (err) { console.error("Error XP:", err); } 
+            finally {
+                hideGlobalLoader();
+            }
+        }
+
+        document.getElementById('formJoinKelas').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-join'); 
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; 
+            btn.disabled = true;
+            const inputKode = document.getElementById('inputKodeKelas').value.trim().toUpperCase();
+
+            try {
+                const kelasSnap = await getDoc(doc(db, "kelas", inputKode));
+                if (kelasSnap.exists() && kelasSnap.data().siklus_aktif === true) {
+                    await updateDoc(doc(db, "users", auth.currentUser.uid), { kode_kelas: inputKode });
+                    sessionStorage.setItem('civic_kelas_aktif', inputKode);
+                    alert(`Berhasil masuk kelas!`); 
+                    window.location.reload(); 
+                } else {
+                    alert("Kode Kelas tidak ditemukan atau siklus belajar sudah berakhir."); 
+                    btn.innerHTML = 'Gabung Sekarang'; 
+                    btn.disabled = false;
+                }
+            } catch (error) { 
+                alert("Terjadi kesalahan sistem."); 
+                btn.innerHTML = 'Gabung Sekarang'; 
+                btn.disabled = false; 
+            }
+        });
+
+        document.getElementById('formUpdateProfilSiswa').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            const newName = document.getElementById('editSiswaNama').value.trim();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+
+            try {
+                await updateProfile(auth.currentUser, { displayName: newName });
+                await updateDoc(doc(db, "users", auth.currentUser.uid), { nama: newName });
+                localStorage.setItem('civic_name', newName); 
+                window.location.reload();
+            } catch (err) {
+                alert("Gagal menyimpan nama.");
+                btn.disabled = false;
+                btn.innerText = 'Simpan Perubahan';
+            }
+        });
+
+        function updateNavbarAndModal(namaLengkap) {
+            const nama = namaLengkap || "Siswa";
+            document.getElementById('editSiswaNama').value = nama;
+            document.getElementById('modal-siswa-initial').innerText = nama.charAt(0).toUpperCase();
+        }
+
+        window.keluarSistem = async function() {
+            if (confirm('Apakah Anda yakin ingin keluar dari Civic Domain?')) {
+                try {
+                    await signOut(auth);
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = 'login.html';
+                } catch (error) {
+                    console.error("Gagal Logout:", error);
+                    alert("Terjadi kesalahan saat mencoba keluar.");
+                }
+            }
+        };
+    </script>
+</body>
+</html>
